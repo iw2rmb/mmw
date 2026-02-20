@@ -7,7 +7,7 @@ Documentation: `README.md`, `design/xml.md`, `specs/README.md`, `specs/xml.md`, 
 Legend: [ ] todo, [x] done.
 
 ## Phase 1: Library Skeleton and Contracts
-- [ ] Create package skeleton and public contracts — lock API and prevent parser-first drift
+- [x] Create package skeleton and public contracts — lock API and prevent parser-first drift
   - Repository: `github.com/iw2rmb/mmw` (target implementation repo layout spec)
   - Component: `pkg/confcvt`, `pkg/confcvt/model`
   - Scope: Add contract files described in `design/xml.md` (`convert.go`, `errors.go`, `model/contract.go`, `model/ir.go`)
@@ -27,7 +27,7 @@ Legend: [ ] todo, [x] done.
     ```
   - Tests: Contract unit tests for request validation and metadata passthrough — invalid format and missing body fail with typed errors
 
-- [ ] Add typed errors and validation matrix — make failure modes stable for callers
+- [x] Add typed errors and validation matrix — make failure modes stable for callers
   - Repository: `github.com/iw2rmb/mmw`
   - Component: `pkg/confcvt/errors.go`, `pkg/confcvt/convert.go`
   - Scope: Define `ErrInvalidFormat`, `ErrMissingStorageBody`, `ErrMissingADFBody`, `ErrInvalidADFJSON`, `ErrInvalidStorageXML`, `ErrDateParse`

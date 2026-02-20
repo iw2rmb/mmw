@@ -173,3 +173,9 @@ Public API boundary:
 - Same semantic content converted from Storage and ADF yields equivalent markdown structure.
 - `ConvertResult` always returns requested programmatic fields.
 - Parser-specific bugs do not leak across formats because parser implementations are isolated.
+
+## Implementation Status
+
+- Current implementation state is tracked in `docs/xml.md`.
+- Phase 1 (`pkg/confcvt` skeleton, contracts, validation errors) is implemented.
+- Phases 2+ remain design targets and are tracked in `roadmap/xml.md`.

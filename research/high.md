@@ -1,6 +1,7 @@
 # High-Level Research: Confluence Native Format -> Markdown
 
 Related goal: `README.md` (Goal section)
+Implementation tracking: `docs/xml.md`, `roadmap/xml.md`
 
 ## Inspected Codebase
 
