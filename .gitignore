@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Go build artifacts
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Go workspace/vendor
+bin/
+vendor/
+
+# Go coverage
+*.coverprofile
+coverage.out
+
+# Go modules/workspaces
+go.work.sum
+
+# IDE/editor
+.vscode/
+.idea/
