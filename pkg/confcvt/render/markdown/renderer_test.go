@@ -1,0 +1,132 @@
+package markdown
+
+import (
+	"testing"
+
+	"github.com/iw2rmb/mmw/pkg/confcvt/model"
+)
+
+func TestRenderMarkdownFixture(t *testing.T) {
+	t.Parallel()
+
+	checked := true
+	doc := model.IRDocument{
+		Blocks: []model.IRBlock{
+			{
+				Kind:  model.BlockHeading,
+				Level: 2,
+				Inlines: []model.IRInline{
+					{Kind: model.InlineText, Text: "Title"},
+				},
+			},
+			{
+				Kind: model.BlockParagraph,
+				Inlines: []model.IRInline{
+					{Kind: model.InlineText, Text: "See "},
+					{
+						Kind: model.InlineLink,
+						URL:  "#anchor-link",
+						Children: []model.IRInline{
+							{Kind: model.InlineText, Text: "Anchor"},
+						},
+					},
+					{Kind: model.InlineText, Text: " and "},
+					{Kind: model.InlineCode, Text: "x*y"},
+				},
+			},
+			{
+				Kind: model.BlockList,
+				Children: []model.IRBlock{
+					{
+						Kind:    model.BlockListItem,
+						Inlines: []model.IRInline{{Kind: model.InlineText, Text: "first"}},
+					},
+					{
+						Kind:    model.BlockTaskItem,
+						Checked: &checked,
+						Inlines: []model.IRInline{{Kind: model.InlineText, Text: "done"}},
+					},
+					{
+						Kind:    model.BlockListItem,
+						Inlines: []model.IRInline{{Kind: model.InlineText, Text: "parent"}},
+						Children: []model.IRBlock{
+							{
+								Kind: model.BlockList,
+								Children: []model.IRBlock{
+									{
+										Kind:    model.BlockListItem,
+										Inlines: []model.IRInline{{Kind: model.InlineText, Text: "child"}},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			{
+				Kind: model.BlockTable,
+				Rows: []model.IRTableRow{
+					{
+						Header: true,
+						Cells: []model.IRTableCell{
+							{Inlines: []model.IRInline{{Kind: model.InlineText, Text: "H1"}}},
+							{Inlines: []model.IRInline{{Kind: model.InlineText, Text: "H2"}}},
+						},
+					},
+					{
+						Cells: []model.IRTableCell{
+							{Inlines: []model.IRInline{{Kind: model.InlineText, Text: "A"}}},
+							{Inlines: []model.IRInline{{Kind: model.InlineText, Text: "B"}}},
+						},
+					},
+				},
+			},
+			{
+				Kind:     model.BlockCode,
+				Language: "go",
+				Text:     "fmt.Println(\"hi\")\n",
+			},
+		},
+	}
+
+	got, err := Render(doc)
+	if err != nil {
+		t.Fatalf("render: %v", err)
+	}
+
+	want := "## Title\n\nSee [Anchor](#anchor-link) and `x\\*y`\n\n- first\n- [x] done\n- parent\n  - child\n\n| H1 | H2 |\n| --- | --- |\n| A | B |\n\n```go\nfmt.Println(\"hi\")\n```\n"
+	if got != want {
+		t.Fatalf("markdown mismatch:\n--- got ---\n%s\n--- want ---\n%s", got, want)
+	}
+}
+
+func TestRenderDeterministicAndTrailingNewline(t *testing.T) {
+	t.Parallel()
+
+	doc := model.IRDocument{
+		Blocks: []model.IRBlock{
+			{
+				Kind:  model.BlockParagraph,
+				Text:  "alpha",
+				Attrs: map[string]string{"x": "1"},
+			},
+		},
+	}
+
+	first, err := Render(doc)
+	if err != nil {
+		t.Fatalf("first render: %v", err)
+	}
+	second, err := Render(doc)
+	if err != nil {
+		t.Fatalf("second render: %v", err)
+	}
+
+	if first != second {
+		t.Fatalf("render output is not deterministic:\nfirst=%q\nsecond=%q", first, second)
+	}
+
+	if first != "alpha\n" {
+		t.Fatalf("unexpected output: got %q, want %q", first, "alpha\n")
+	}
+}

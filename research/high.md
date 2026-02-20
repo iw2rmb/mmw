@@ -3,6 +3,12 @@
 Related goal: `README.md` (Goal section)
 Implementation tracking: `docs/xml.md`, `roadmap/xml.md`
 
+## Current Implementation Snapshot
+
+- Phases 1-2 are implemented (contracts, shared IR, normalization passes, markdown renderer, tests).
+- Parser-specific phases (Storage and ADF) are not implemented yet.
+- This document remains a capability research reference for upcoming phases.
+
 ## Inspected Codebase
 
 - Path: `github.com/iw2rmb/mmw`
@@ -28,7 +34,7 @@ Out of scope:
 - Remote page/space discovery and download.
 - Network retries/backoff and API connection management.
 
-## Features (Parser + Converter Focus)
+## Target Features (Parser + Converter Focus)
 
 - Document title injection control (`include_document_title`) before conversion.
 - Breadcrumb rendering from ancestor pages.

@@ -38,7 +38,7 @@ Legend: [ ] todo, [x] done.
   - Tests: Table-driven tests for all validation branches — each error is asserted with `errors.Is`
 
 ## Phase 2: Shared IR, Normalization, and Renderer
-- [ ] Implement shared IR node model — enforce maximum reuse after parser split
+- [x] Implement shared IR node model — enforce maximum reuse after parser split
   - Repository: `github.com/iw2rmb/mmw`
   - Component: `pkg/confcvt/model/ir.go`
   - Scope: Define block/inline IR for headings, paragraphs, lists, task items, links, code blocks, images, tables, quotes, horizontal rules, raw HTML blocks
@@ -52,7 +52,7 @@ Legend: [ ] todo, [x] done.
     ```
   - Tests: IR construction tests for complex nested lists/tables — canonical JSON snapshots for IR shape
 
-- [ ] Implement markdown renderer from IR — central reusable output path for both formats
+- [x] Implement markdown renderer from IR — central reusable output path for both formats
   - Repository: `github.com/iw2rmb/mmw`
   - Component: `pkg/confcvt/render/markdown`
   - Scope: Create deterministic renderer with stable newline policy and escaping rules
@@ -62,7 +62,7 @@ Legend: [ ] todo, [x] done.
     ```
   - Tests: Golden tests for headings/lists/links/tables/code blocks — markdown output exactly matches expected fixtures
 
-- [ ] Implement normalization passes — keep parsers thin and semantics centralized
+- [x] Implement normalization passes — keep parsers thin and semantics centralized
   - Repository: `github.com/iw2rmb/mmw`
   - Component: `pkg/confcvt/normalize`, `pkg/confcvt/sanitize`
   - Scope: Add heading-id normalization, list tightening, table flattening (`rowspan`/`colspan`), link normalization, markdown escaping

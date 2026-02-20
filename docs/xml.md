@@ -12,6 +12,7 @@ Related docs:
 
 Completed roadmap phase:
 - Phase 1: Library Skeleton and Contracts
+- Phase 2: Shared IR, Normalization, and Renderer
 
 Implemented packages and files:
 - `pkg/confcvt/convert.go`
@@ -19,10 +20,25 @@ Implemented packages and files:
 - `pkg/confcvt/model/contract.go`
 - `pkg/confcvt/model/ir.go`
 - `pkg/confcvt/convert_test.go`
+- `pkg/confcvt/model/ir_test.go`
+- `pkg/confcvt/normalize/normalize.go`
+- `pkg/confcvt/normalize/headings.go`
+- `pkg/confcvt/normalize/lists.go`
+- `pkg/confcvt/normalize/links.go`
+- `pkg/confcvt/normalize/tables.go`
+- `pkg/confcvt/normalize/normalize_test.go`
+- `pkg/confcvt/render/markdown/renderer.go`
+- `pkg/confcvt/render/markdown/blocks.go`
+- `pkg/confcvt/render/markdown/inlines.go`
+- `pkg/confcvt/render/markdown/renderer_test.go`
+- `pkg/confcvt/sanitize/text.go`
 
 ## Public API Available Today
 
 - `confcvt.Convert(ctx, req)` validates request format/body and returns `model.ConvertResult` envelope.
+- Shared IR model is available in `pkg/confcvt/model` for parser/renderer integration.
+- Internal markdown renderer `render/markdown.Render(doc)` is implemented and deterministic.
+- Internal normalizer `normalize.Normalize(doc, opts)` is implemented for heading ids, lists, links, and tables.
 - Metadata passthrough supported:
   - `Title`
   - `Breadcrumbs`
@@ -39,9 +55,8 @@ Implemented packages and files:
 
 ## Current Limitations
 
-- Markdown rendering is not implemented yet; `ConvertResult.Markdown` is empty.
+- `Convert` is not wired to parser/normalize/renderer yet; `ConvertResult.Markdown` is still empty.
 - Storage XML parsing is not implemented yet.
 - ADF parsing is not implemented yet.
-- Normalization and renderer pipeline are not implemented yet.
 
-These are planned in Phase 2+ in `roadmap/xml.md`.
+These are planned in Phase 3+ in `roadmap/xml.md`.

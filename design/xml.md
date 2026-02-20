@@ -142,6 +142,7 @@ pkg/confcvt/
       marks.go                 # marks to IR formatting nodes
       nodes.go                 # ADF node mapping
   normalize/
+    normalize.go               # Normalize(doc, opts) pass orchestrator
     headings.go                # heading id/text normalization
     lists.go                   # ordered/unordered/task list normalization
     links.go                   # link normalization before rendering
@@ -153,7 +154,6 @@ pkg/confcvt/
       inlines.go               # inline nodes rendering
   sanitize/
     text.go                    # markdown escaping, whitespace normalization
-    path.go                    # optional link/path sanitizing
   metadata/
     metadata.go                # metadata validation/parsing (date parsing, labels cleanup)
 ```
@@ -174,8 +174,18 @@ Public API boundary:
 - `ConvertResult` always returns requested programmatic fields.
 - Parser-specific bugs do not leak across formats because parser implementations are isolated.
 
+## Phase 2 Implemented Rules
+
+- IR now includes list/task controls (`Ordered`, `Start`, `Tight`, `Checked`) and table rows/cells with span metadata.
+- Normalizer implemented with shared entrypoint:
+  - heading level clamp and deterministic id generation with dedupe
+  - list tightening and default task-state normalization
+  - link target normalization (trim + anchor slug normalization)
+  - table flattening for `rowspan`/`colspan` into rectangular rows
+- Markdown renderer implemented with deterministic output and single trailing newline policy.
+
 ## Implementation Status
 
 - Current implementation state is tracked in `docs/xml.md`.
-- Phase 1 (`pkg/confcvt` skeleton, contracts, validation errors) is implemented.
-- Phases 2+ remain design targets and are tracked in `roadmap/xml.md`.
+- Phases 1-2 (`pkg/confcvt` skeleton/contracts/validation + IR/normalize/renderer) are implemented.
+- Phases 3+ remain design targets and are tracked in `roadmap/xml.md`.

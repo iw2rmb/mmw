@@ -18,5 +18,5 @@ Scope lock:
 
 ## Current Status
 
-- Phase 1 completed: library skeleton, public contracts, typed validation errors, and contract tests.
-- Markdown rendering and parser pipeline are pending (Phase 2+ in `roadmap/xml.md`).
+- Phases 1-2 completed: library skeleton, public contracts, typed validation errors, shared IR, normalization passes, deterministic markdown renderer, and tests.
+- Parser and conversion orchestration work are pending (Phase 3+ in `roadmap/xml.md`).

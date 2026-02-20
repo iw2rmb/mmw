@@ -12,8 +12,6 @@ const (
 	BlockCode       BlockKind = "code"
 	BlockQuote      BlockKind = "quote"
 	BlockTable      BlockKind = "table"
-	BlockTableRow   BlockKind = "table_row"
-	BlockTableCell  BlockKind = "table_cell"
 	BlockImage      BlockKind = "image"
 	BlockHorizontal BlockKind = "horizontal_rule"
 	BlockRawHTML    BlockKind = "raw_html"
@@ -35,17 +33,22 @@ const (
 // IRDocument is the shared internal representation passed between parser,
 // normalization, and rendering stages.
 type IRDocument struct {
-	Blocks []IRBlock
+	Blocks   []IRBlock
+	Warnings []Warning
 }
 
 // IRBlock represents a block-level node in the shared IR.
 type IRBlock struct {
 	Kind     BlockKind
 	Level    int
-	Checked  bool
+	Ordered  bool
+	Start    int
+	Tight    bool
+	Checked  *bool
 	Text     string
 	Language string
 	URL      string
+	Rows     []IRTableRow
 	Inlines  []IRInline
 	Children []IRBlock
 	Attrs    map[string]string
@@ -58,4 +61,25 @@ type IRInline struct {
 	URL      string
 	Children []IRInline
 	Attrs    map[string]string
+}
+
+// IRTableRow represents one logical table row.
+type IRTableRow struct {
+	Cells  []IRTableCell
+	Header bool
+}
+
+// IRTableCell represents one table cell.
+type IRTableCell struct {
+	Inlines []IRInline
+	ColSpan int
+	RowSpan int
+	Attrs   map[string]string
+}
+
+// Warning captures a non-fatal conversion warning.
+type Warning struct {
+	Code    string
+	Message string
+	Path    string
 }
