@@ -73,7 +73,7 @@ Legend: [ ] todo, [x] done.
   - Tests: Normalizer tests for edge cases from `specs/xml.md` (task lists, merged cells, anchor links) — idempotent output on repeated normalization
 
 ## Phase 3: Storage Format Parser
-- [ ] Implement Storage XML/XHTML parser to IR — deliver legacy/native coverage first
+- [x] Implement Storage XML/XHTML parser to IR — deliver legacy/native coverage first
   - Repository: `github.com/iw2rmb/mmw`
   - Component: `pkg/confcvt/parser/storage/parser.go`
   - Scope: Parse HTML/XML content and map to shared IR without rendering decisions
@@ -83,13 +83,13 @@ Legend: [ ] todo, [x] done.
     ```
   - Tests: Fixture tests from `specs/xml.md` patterns — each snippet parses without panic and maps to expected IR nodes
 
-- [ ] Implement Storage macro/resource handlers — isolate `ac:*` and `ri:*` semantics
+- [x] Implement Storage macro/resource handlers — isolate `ac:*` and `ri:*` semantics
   - Repository: `github.com/iw2rmb/mmw`
   - Component: `pkg/confcvt/parser/storage/macros.go`, `pkg/confcvt/parser/storage/resources.go`
   - Scope: Handle tasks, links, images, page layouts, placeholders, resource identifiers; unsupported macros become explicit IR fallback nodes
   - Snippets:
     ```go
-    func parseACLink(el *xmlquery.Node) (model.Inline, error)
+    func parseACLink(el *xmlquery.Node) (model.IRInline, error)
     ```
   - Tests: Macro-specific tests (task-list, link-body, image attributes, `ri:attachment`, `ri:url`) — unknown macros preserved as safe fallback text or HTML blocks
 

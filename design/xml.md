@@ -184,8 +184,19 @@ Public API boundary:
   - table flattening for `rowspan`/`colspan` into rectangular rows
 - Markdown renderer implemented with deterministic output and single trailing newline policy.
 
+## Phase 3 Implemented Rules
+
+- Storage parser implemented in `pkg/confcvt/parser/storage` with `xmlquery` backend and namespace-aware wrapping (`ac`, `ri`, `at`).
+- Storage XML/XHTML to IR mapping implemented for headings, paragraphs, lists, task lists, links, images, code blocks, block quotes, tables, horizontal rules, layouts, and placeholders.
+- Resource handlers implemented for:
+  - `ri:url` -> direct URL
+  - `ri:attachment` -> `attachment://<filename>` pseudo-URI
+  - `ri:page` -> `page://<space>/<title>` pseudo-URI
+- Unsupported `ac:*` macros produce explicit `BlockRawHTML` fallback nodes and warning entries in `IRDocument.Warnings`.
+- Phase-3 parser tests now cover macro/resource paths and core storage fixtures.
+
 ## Implementation Status
 
 - Current implementation state is tracked in `docs/xml.md`.
-- Phases 1-2 (`pkg/confcvt` skeleton/contracts/validation + IR/normalize/renderer) are implemented.
-- Phases 3+ remain design targets and are tracked in `roadmap/xml.md`.
+- Phases 1-3 (`pkg/confcvt` skeleton/contracts/validation + IR/normalize/renderer + storage parser) are implemented.
+- Phases 4+ remain design targets and are tracked in `roadmap/xml.md`.

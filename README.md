@@ -18,5 +18,5 @@ Scope lock:
 
 ## Current Status
 
-- Phases 1-2 completed: library skeleton, public contracts, typed validation errors, shared IR, normalization passes, deterministic markdown renderer, and tests.
-- Parser and conversion orchestration work are pending (Phase 3+ in `roadmap/xml.md`).
+- Phases 1-3 completed: library skeleton, public contracts, typed validation errors, shared IR, normalization passes, deterministic markdown renderer, Storage XML parser, macro/resource handlers, and tests.
+- ADF parser and conversion orchestration work are pending (Phase 4+ in `roadmap/xml.md`).

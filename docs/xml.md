@@ -13,6 +13,7 @@ Related docs:
 Completed roadmap phase:
 - Phase 1: Library Skeleton and Contracts
 - Phase 2: Shared IR, Normalization, and Renderer
+- Phase 3: Storage Format Parser
 
 Implemented packages and files:
 - `pkg/confcvt/convert.go`
@@ -32,6 +33,12 @@ Implemented packages and files:
 - `pkg/confcvt/render/markdown/inlines.go`
 - `pkg/confcvt/render/markdown/renderer_test.go`
 - `pkg/confcvt/sanitize/text.go`
+- `pkg/confcvt/parser/storage/parser.go`
+- `pkg/confcvt/parser/storage/macros.go`
+- `pkg/confcvt/parser/storage/resources.go`
+- `pkg/confcvt/parser/storage/parser_test.go`
+- `pkg/confcvt/parser/storage/macros_test.go`
+- `pkg/confcvt/parser/storage/resources_test.go`
 
 ## Public API Available Today
 
@@ -39,6 +46,11 @@ Implemented packages and files:
 - Shared IR model is available in `pkg/confcvt/model` for parser/renderer integration.
 - Internal markdown renderer `render/markdown.Render(doc)` is implemented and deterministic.
 - Internal normalizer `normalize.Normalize(doc, opts)` is implemented for heading ids, lists, links, and tables.
+- Internal storage parser `parser/storage.ParseStorage(input)` is implemented and returns shared IR with warnings.
+- Storage macros/resources support includes:
+  - `ac:task-list`, `ac:link`, `ac:image`, `ac:layout`, `ac:placeholder`
+  - `ri:url`, `ri:attachment`, `ri:page`
+  - unsupported `ac:*` macros fallback to `BlockRawHTML` with warnings
 - Metadata passthrough supported:
   - `Title`
   - `Breadcrumbs`
@@ -56,7 +68,6 @@ Implemented packages and files:
 ## Current Limitations
 
 - `Convert` is not wired to parser/normalize/renderer yet; `ConvertResult.Markdown` is still empty.
-- Storage XML parsing is not implemented yet.
 - ADF parsing is not implemented yet.
 
-These are planned in Phase 3+ in `roadmap/xml.md`.
+These are planned in Phase 4+ in `roadmap/xml.md`.

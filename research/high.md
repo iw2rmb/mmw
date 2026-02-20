@@ -5,8 +5,8 @@ Implementation tracking: `docs/xml.md`, `roadmap/xml.md`
 
 ## Current Implementation Snapshot
 
-- Phases 1-2 are implemented (contracts, shared IR, normalization passes, markdown renderer, tests).
-- Parser-specific phases (Storage and ADF) are not implemented yet.
+- Phases 1-3 are implemented (contracts, shared IR, normalization passes, markdown renderer, storage parser, tests).
+- ADF parser phase is not implemented yet.
 - This document remains a capability research reference for upcoming phases.
 
 ## Inspected Codebase
