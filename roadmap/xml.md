@@ -94,7 +94,7 @@ Legend: [ ] todo, [x] done.
   - Tests: Macro-specific tests (task-list, link-body, image attributes, `ri:attachment`, `ri:url`) — unknown macros preserved as safe fallback text or HTML blocks
 
 ## Phase 4: ADF Parser
-- [ ] Implement ADF parser to IR — modern format parity via same downstream pipeline
+- [x] Implement ADF parser to IR — modern format parity via same downstream pipeline
   - Repository: `github.com/iw2rmb/mmw`
   - Component: `pkg/confcvt/parser/adf/parser.go`, `pkg/confcvt/parser/adf/nodes.go`, `pkg/confcvt/parser/adf/marks.go`
   - Scope: Decode ADF JSON schema nodes/marks and map to same IR used by storage parser
@@ -104,7 +104,7 @@ Legend: [ ] todo, [x] done.
     ```
   - Tests: Node/mark matrix tests (paragraph, heading, list, taskItem, codeBlock, table, link mark, emphasis marks) — equivalent semantic markdown vs storage fixtures where possible
 
-- [ ] Add unsupported ADF node strategy — prevent silent data loss
+- [x] Add unsupported ADF node strategy — prevent silent data loss
   - Repository: `github.com/iw2rmb/mmw`
   - Component: `pkg/confcvt/parser/adf/parser.go`
   - Scope: Unsupported nodes produce typed warnings and fallback IR blocks

@@ -14,6 +14,7 @@ Completed roadmap phase:
 - Phase 1: Library Skeleton and Contracts
 - Phase 2: Shared IR, Normalization, and Renderer
 - Phase 3: Storage Format Parser
+- Phase 4: ADF Parser
 
 Implemented packages and files:
 - `pkg/confcvt/convert.go`
@@ -39,6 +40,13 @@ Implemented packages and files:
 - `pkg/confcvt/parser/storage/parser_test.go`
 - `pkg/confcvt/parser/storage/macros_test.go`
 - `pkg/confcvt/parser/storage/resources_test.go`
+- `pkg/confcvt/parser/adf/parser.go`
+- `pkg/confcvt/parser/adf/nodes.go`
+- `pkg/confcvt/parser/adf/marks.go`
+- `pkg/confcvt/parser/adf/parser_test.go`
+- `pkg/confcvt/parser/adf/nodes_test.go`
+- `pkg/confcvt/parser/adf/marks_test.go`
+- `pkg/confcvt/parser/adf/parity_test.go`
 
 ## Public API Available Today
 
@@ -47,10 +55,16 @@ Implemented packages and files:
 - Internal markdown renderer `render/markdown.Render(doc)` is implemented and deterministic.
 - Internal normalizer `normalize.Normalize(doc, opts)` is implemented for heading ids, lists, links, and tables.
 - Internal storage parser `parser/storage.ParseStorage(input)` is implemented and returns shared IR with warnings.
+- Internal ADF parser `parser/adf.ParseADF(input)` is implemented and returns shared IR with warnings.
 - Storage macros/resources support includes:
   - `ac:task-list`, `ac:link`, `ac:image`, `ac:layout`, `ac:placeholder`
   - `ri:url`, `ri:attachment`, `ri:page`
   - unsupported `ac:*` macros fallback to `BlockRawHTML` with warnings
+- ADF parser supports:
+  - `paragraph`, `heading`, `bulletList`, `orderedList`, `listItem`, `taskList`, `taskItem`
+  - `codeBlock`, `blockquote`, `rule`, `table`, `tableRow`, `tableCell`, `tableHeader`
+  - marks: `link`, `strong`, `em`, `code`
+  - unsupported ADF nodes and marks recorded in `IRDocument.Warnings` with deterministic fallback nodes
 - Metadata passthrough supported:
   - `Title`
   - `Breadcrumbs`
@@ -61,13 +75,12 @@ Implemented packages and files:
   - `ErrInvalidFormat`
   - `ErrMissingStorageBody`
   - `ErrMissingADFBody`
-  - `ErrInvalidADFJSON` (reserved for later parser stages)
+  - `ErrInvalidADFJSON` (reserved for conversion orchestration stage)
   - `ErrInvalidStorageXML` (reserved for later parser stages)
   - `ErrDateParse`
 
 ## Current Limitations
 
 - `Convert` is not wired to parser/normalize/renderer yet; `ConvertResult.Markdown` is still empty.
-- ADF parsing is not implemented yet.
 
-These are planned in Phase 4+ in `roadmap/xml.md`.
+These are planned in Phase 5+ in `roadmap/xml.md`.

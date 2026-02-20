@@ -195,8 +195,18 @@ Public API boundary:
 - Unsupported `ac:*` macros produce explicit `BlockRawHTML` fallback nodes and warning entries in `IRDocument.Warnings`.
 - Phase-3 parser tests now cover macro/resource paths and core storage fixtures.
 
+## Phase 4 Implemented Rules
+
+- ADF parser implemented in `pkg/confcvt/parser/adf` with JSON decode and root `doc` validation.
+- ADF JSON to IR mapping implemented for:
+  - blocks: paragraph, heading, ordered/bullet lists, list items, task list/items, code block, block quote, rule, table/row/cell/header
+  - marks: link, strong, emphasis, code
+- Unsupported ADF nodes produce explicit `BlockRawHTML` fallback blocks and warning entries in `IRDocument.Warnings`.
+- Unsupported ADF marks preserve text, emit warning entries, and do not fail parsing.
+- Phase-4 parser tests now cover node matrix, mark nesting order, and unknown-node/unknown-mark warning behavior.
+
 ## Implementation Status
 
 - Current implementation state is tracked in `docs/xml.md`.
-- Phases 1-3 (`pkg/confcvt` skeleton/contracts/validation + IR/normalize/renderer + storage parser) are implemented.
-- Phases 4+ remain design targets and are tracked in `roadmap/xml.md`.
+- Phases 1-4 (`pkg/confcvt` skeleton/contracts/validation + IR/normalize/renderer + storage parser + ADF parser) are implemented.
+- Phases 5+ remain design targets and are tracked in `roadmap/xml.md`.
