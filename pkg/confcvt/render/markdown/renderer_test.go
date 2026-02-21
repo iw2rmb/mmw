@@ -192,7 +192,7 @@ func TestRenderTableCellPreservesInlineMarkdown(t *testing.T) {
 		t.Fatalf("render: %v", err)
 	}
 
-	want := "| Action |\n| --- |\n| Check [Main Guide](https://example.com/main-guide) with **bold** and *em* and `x\\*y` and value \\| v<br>next |\n"
+	want := "| Action |\n| --- |\n| Check [Main Guide](https://example.com/main-guide) with **bold** and *em* and `x\\*y` and value \\| v<br />next |\n"
 	if got != want {
 		t.Fatalf("markdown mismatch:\n--- got ---\n%s\n--- want ---\n%s", got, want)
 	}

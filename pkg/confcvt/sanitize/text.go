@@ -50,5 +50,5 @@ func NormalizeTableCellBreaks(s string) string {
 		return ""
 	}
 
-	return strings.ReplaceAll(s, "\n", "<br>")
+	return strings.ReplaceAll(s, "\n", "<br />")
 }
