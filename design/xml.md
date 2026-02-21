@@ -205,8 +205,22 @@ Public API boundary:
 - Unsupported ADF marks preserve text, emit warning entries, and do not fail parsing.
 - Phase-4 parser tests now cover node matrix, mark nesting order, and unknown-node/unknown-mark warning behavior.
 
+## Phase 5 Implemented Rules
+
+- `Convert` now routes request bodies through format-specific parsers:
+  - storage: `parser/storage.ParseStorage`
+  - ADF: `parser/adf.ParseADF`
+- `Convert` now applies shared normalization and markdown rendering:
+  - `normalize.Normalize`
+  - `render/markdown.Render`
+- `ConvertResult.Markdown` now contains deterministic rendered markdown for both formats.
+- Parser failures are mapped to typed public errors:
+  - storage parse failures -> `ErrInvalidStorageXML`
+  - ADF parse failures -> `ErrInvalidADFJSON`
+- Metadata handling moved into `pkg/confcvt/metadata/metadata.go` for reusable date parsing and defensive-copy envelope assembly.
+
 ## Implementation Status
 
 - Current implementation state is tracked in `docs/xml.md`.
-- Phases 1-4 (`pkg/confcvt` skeleton/contracts/validation + IR/normalize/renderer + storage parser + ADF parser) are implemented.
-- Phases 5+ remain design targets and are tracked in `roadmap/xml.md`.
+- Phases 1-5 (`pkg/confcvt` skeleton/contracts/validation + IR/normalize/renderer + storage parser + ADF parser + conversion orchestrator) are implemented.
+- Phase 6+ remain design targets and are tracked in `roadmap/xml.md`.

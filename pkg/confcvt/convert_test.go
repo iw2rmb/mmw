@@ -50,6 +50,30 @@ func TestConvertValidationErrors(t *testing.T) {
 			},
 			wantErr: ErrDateParse,
 		},
+		{
+			name: "invalid storage xml",
+			req: model.ConvertRequest{
+				Format:      model.FormatStorage,
+				BodyStorage: "<p>broken",
+			},
+			wantErr: ErrInvalidStorageXML,
+		},
+		{
+			name: "invalid adf json",
+			req: model.ConvertRequest{
+				Format:      model.FormatADF,
+				BodyADFJSON: []byte(`{"type":"doc","content":[}`),
+			},
+			wantErr: ErrInvalidADFJSON,
+		},
+		{
+			name: "invalid adf root",
+			req: model.ConvertRequest{
+				Format:      model.FormatADF,
+				BodyADFJSON: []byte(`{"type":"paragraph","content":[]}`),
+			},
+			wantErr: ErrInvalidADFJSON,
+		},
 	}
 
 	for _, tt := range tests {
@@ -65,12 +89,12 @@ func TestConvertValidationErrors(t *testing.T) {
 	}
 }
 
-func TestConvertMetadataPassthroughStorage(t *testing.T) {
+func TestConvertStorageEndToEnd(t *testing.T) {
 	t.Parallel()
 
 	req := model.ConvertRequest{
 		Format:      model.FormatStorage,
-		BodyStorage: "<p>hello</p>",
+		BodyStorage: "<h2>Heading</h2><p>Hello <strong>world</strong></p><ul><li>item</li></ul>",
 		Title:       "My Page",
 		Breadcrumbs: []model.Breadcrumb{{Title: "Root", ID: "1"}, {Title: "Section", ID: "2"}},
 		Author:      model.Author{DisplayName: "Alice", AccountID: "acc-1"},
@@ -84,8 +108,9 @@ func TestConvertMetadataPassthroughStorage(t *testing.T) {
 	}
 
 	wantDate := time.Date(2024, time.December, 31, 23, 59, 59, 0, time.UTC)
-	if got.Markdown != "" {
-		t.Fatalf("expected empty markdown in phase 1, got %q", got.Markdown)
+	wantMarkdown := "## Heading\n\nHello **world**\n\n- item\n"
+	if got.Markdown != wantMarkdown {
+		t.Fatalf("markdown mismatch:\ngot:\n%q\nwant:\n%q", got.Markdown, wantMarkdown)
 	}
 	if got.Title != req.Title {
 		t.Fatalf("title mismatch: got %q, want %q", got.Title, req.Title)
@@ -113,12 +138,31 @@ func TestConvertMetadataPassthroughStorage(t *testing.T) {
 	}
 }
 
-func TestConvertMetadataPassthroughADF(t *testing.T) {
+func TestConvertADFEndToEnd(t *testing.T) {
 	t.Parallel()
 
 	req := model.ConvertRequest{
 		Format:      model.FormatADF,
-		BodyADFJSON: []byte("{\"type\":\"doc\",\"version\":1,\"content\":[]}"),
+		BodyADFJSON: []byte(`{
+			"type":"doc",
+			"version":1,
+			"content":[
+				{"type":"heading","attrs":{"level":2},"content":[{"type":"text","text":"Heading"}]},
+				{
+					"type":"paragraph",
+					"content":[
+						{"type":"text","text":"Hello "},
+						{"type":"text","text":"world","marks":[{"type":"strong"}]}
+					]
+				},
+				{
+					"type":"bulletList",
+					"content":[
+						{"type":"listItem","content":[{"type":"paragraph","content":[{"type":"text","text":"item"}]}]}
+					]
+				}
+			]
+		}`),
 		Title:       "ADF Page",
 		Breadcrumbs: []model.Breadcrumb{{Title: "Root", ID: "1"}},
 		Author:      model.Author{DisplayName: "Bob", AccountID: "acc-2"},
@@ -130,8 +174,9 @@ func TestConvertMetadataPassthroughADF(t *testing.T) {
 		t.Fatalf("expected no error, got %v", err)
 	}
 
-	if got.Markdown != "" {
-		t.Fatalf("expected empty markdown in phase 1, got %q", got.Markdown)
+	wantMarkdown := "## Heading\n\nHello **world**\n\n- item\n"
+	if got.Markdown != wantMarkdown {
+		t.Fatalf("markdown mismatch:\ngot:\n%q\nwant:\n%q", got.Markdown, wantMarkdown)
 	}
 	if got.Title != req.Title {
 		t.Fatalf("title mismatch: got %q, want %q", got.Title, req.Title)

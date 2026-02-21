@@ -5,13 +5,17 @@ import (
 	"context"
 	"fmt"
 	"strings"
-	"time"
 
+	"github.com/iw2rmb/mmw/pkg/confcvt/metadata"
 	"github.com/iw2rmb/mmw/pkg/confcvt/model"
+	"github.com/iw2rmb/mmw/pkg/confcvt/normalize"
+	"github.com/iw2rmb/mmw/pkg/confcvt/parser/adf"
+	"github.com/iw2rmb/mmw/pkg/confcvt/parser/storage"
+	"github.com/iw2rmb/mmw/pkg/confcvt/render/markdown"
 )
 
 // Convert validates a conversion request and returns a typed output envelope.
-// Phase 1 only validates input and passes through metadata.
+// It routes parsing by format and applies shared normalization + rendering.
 func Convert(ctx context.Context, req model.ConvertRequest) (model.ConvertResult, error) {
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
@@ -23,22 +27,37 @@ func Convert(ctx context.Context, req model.ConvertRequest) (model.ConvertResult
 		return model.ConvertResult{}, err
 	}
 
-	result := model.ConvertResult{
-		Title:       req.Title,
-		Breadcrumbs: cloneBreadcrumbs(req.Breadcrumbs),
-		Author:      req.Author,
-		Labels:      cloneStrings(req.Labels),
+	parsedDate, err := metadata.ParseDateISO8601(req.DateISO8601)
+	if err != nil {
+		return model.ConvertResult{}, fmt.Errorf("%w: %v", ErrDateParse, err)
 	}
 
-	if req.DateISO8601 != "" {
-		parsedDate, err := time.Parse(time.RFC3339, req.DateISO8601)
+	var doc model.IRDocument
+	switch req.Format {
+	case model.FormatStorage:
+		doc, err = storage.ParseStorage(req.BodyStorage)
 		if err != nil {
-			return model.ConvertResult{}, fmt.Errorf("%w: %v", ErrDateParse, err)
+			return model.ConvertResult{}, fmt.Errorf("%w: %v", ErrInvalidStorageXML, err)
 		}
-		result.Date = parsedDate
+	case model.FormatADF:
+		doc, err = adf.ParseADF(req.BodyADFJSON)
+		if err != nil {
+			return model.ConvertResult{}, fmt.Errorf("%w: %v", ErrInvalidADFJSON, err)
+		}
+	default:
+		return model.ConvertResult{}, fmt.Errorf("%w: %q", ErrInvalidFormat, req.Format)
 	}
 
-	return result, nil
+	if err := normalize.Normalize(&doc, normalize.NormalizeOptions{}); err != nil {
+		return model.ConvertResult{}, err
+	}
+
+	renderedMarkdown, err := markdown.Render(doc)
+	if err != nil {
+		return model.ConvertResult{}, err
+	}
+
+	return metadata.BuildResult(req, renderedMarkdown, parsedDate), nil
 }
 
 func validateRequest(req model.ConvertRequest) error {
@@ -56,24 +75,4 @@ func validateRequest(req model.ConvertRequest) error {
 	}
 
 	return nil
-}
-
-func cloneBreadcrumbs(in []model.Breadcrumb) []model.Breadcrumb {
-	if len(in) == 0 {
-		return nil
-	}
-
-	out := make([]model.Breadcrumb, len(in))
-	copy(out, in)
-	return out
-}
-
-func cloneStrings(in []string) []string {
-	if len(in) == 0 {
-		return nil
-	}
-
-	out := make([]string, len(in))
-	copy(out, in)
-	return out
 }

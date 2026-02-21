@@ -115,7 +115,7 @@ Legend: [ ] todo, [x] done.
   - Tests: Unknown-node fixture — conversion succeeds with warning and stable fallback output
 
 ## Phase 5: Conversion Orchestrator
-- [ ] Wire format-specific parsers into one public `Convert` pipeline — finalize reuse boundary
+- [x] Wire format-specific parsers into one public `Convert` pipeline — finalize reuse boundary
   - Repository: `github.com/iw2rmb/mmw`
   - Component: `pkg/confcvt/convert.go`, `pkg/confcvt/metadata/metadata.go`
   - Scope: Route by `req.Format`; parse -> normalize -> render; build `ConvertResult` with metadata

@@ -5,8 +5,8 @@ Implementation tracking: `docs/xml.md`, `roadmap/xml.md`
 
 ## Current Implementation Snapshot
 
-- Phases 1-4 are implemented (contracts, shared IR, normalization passes, markdown renderer, storage parser, ADF parser, tests).
-- Conversion orchestration and fixture/CI hardening remain pending.
+- Phases 1-5 are implemented (contracts, shared IR, normalization passes, markdown renderer, storage parser, ADF parser, conversion orchestration, tests).
+- Fixture corpus and deterministic CI hardening remain pending (Phase 6).
 - This document remains a capability research reference for upcoming phases.
 
 ## Inspected Codebase

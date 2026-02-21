@@ -15,9 +15,11 @@ Completed roadmap phase:
 - Phase 2: Shared IR, Normalization, and Renderer
 - Phase 3: Storage Format Parser
 - Phase 4: ADF Parser
+- Phase 5: Conversion Orchestrator
 
 Implemented packages and files:
 - `pkg/confcvt/convert.go`
+- `pkg/confcvt/metadata/metadata.go`
 - `pkg/confcvt/errors.go`
 - `pkg/confcvt/model/contract.go`
 - `pkg/confcvt/model/ir.go`
@@ -50,7 +52,7 @@ Implemented packages and files:
 
 ## Public API Available Today
 
-- `confcvt.Convert(ctx, req)` validates request format/body and returns `model.ConvertResult` envelope.
+- `confcvt.Convert(ctx, req)` validates request format/body, routes format parser, applies normalization, renders markdown, and returns `model.ConvertResult`.
 - Shared IR model is available in `pkg/confcvt/model` for parser/renderer integration.
 - Internal markdown renderer `render/markdown.Render(doc)` is implemented and deterministic.
 - Internal normalizer `normalize.Normalize(doc, opts)` is implemented for heading ids, lists, links, and tables.
@@ -75,12 +77,12 @@ Implemented packages and files:
   - `ErrInvalidFormat`
   - `ErrMissingStorageBody`
   - `ErrMissingADFBody`
-  - `ErrInvalidADFJSON` (reserved for conversion orchestration stage)
-  - `ErrInvalidStorageXML` (reserved for later parser stages)
+  - `ErrInvalidADFJSON` (used when ADF parsing fails in `Convert`)
+  - `ErrInvalidStorageXML` (used when storage parsing fails in `Convert`)
   - `ErrDateParse`
 
 ## Current Limitations
 
-- `Convert` is not wired to parser/normalize/renderer yet; `ConvertResult.Markdown` is still empty.
+- Phase 6 fixture corpus and deterministic CI quality gates are not implemented yet.
 
-These are planned in Phase 5+ in `roadmap/xml.md`.
+This is planned in Phase 6 in `roadmap/xml.md`.
