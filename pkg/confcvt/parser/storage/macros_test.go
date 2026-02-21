@@ -1,8 +1,11 @@
 package storage
 
 import (
+	"reflect"
+	"strings"
 	"testing"
 
+	"github.com/antchfx/xmlquery"
 	"github.com/iw2rmb/mmw/pkg/confcvt/model"
 )
 
@@ -102,4 +105,114 @@ func TestParseStorageUnknownMacroFallback(t *testing.T) {
 	if doc.Warnings[0].Code != "unsupported_storage_macro" {
 		t.Fatalf("unexpected warning code: %q", doc.Warnings[0].Code)
 	}
+}
+
+func TestParseStorageInlineStructuredMacroFallback(t *testing.T) {
+	t.Parallel()
+
+	input := `<p>before <ac:structured-macro ac:name="jira"><ac:parameter ac:name="jqlQuery">project = ABC</ac:parameter></ac:structured-macro> after</p>`
+	doc, err := ParseStorage(input)
+	if err != nil {
+		t.Fatalf("ParseStorage error: %v", err)
+	}
+
+	if len(doc.Blocks) != 1 || doc.Blocks[0].Kind != model.BlockParagraph {
+		t.Fatalf("expected one paragraph block, got %#v", doc.Blocks)
+	}
+
+	foundRaw := false
+	for _, inl := range doc.Blocks[0].Inlines {
+		if inl.Kind == model.InlineRaw {
+			foundRaw = true
+			break
+		}
+	}
+	if !foundRaw {
+		t.Fatalf("expected inline raw fallback for unsupported macro, got %#v", doc.Blocks[0].Inlines)
+	}
+
+	if len(doc.Warnings) != 1 {
+		t.Fatalf("expected one warning, got %#v", doc.Warnings)
+	}
+	if doc.Warnings[0].Code != "unsupported_storage_macro" {
+		t.Fatalf("unexpected warning code: %q", doc.Warnings[0].Code)
+	}
+}
+
+func TestExtractMacroPayloadOrderIndependence(t *testing.T) {
+	t.Parallel()
+
+	xmlA := `<ac:structured-macro ac:name="code">
+		<ac:parameter ac:name="language">go</ac:parameter>
+		<ac:parameter ac:name="title">Example</ac:parameter>
+		<ac:rich-text-body><p>Hello <strong>world</strong></p></ac:rich-text-body>
+		<ac:plain-text-body><![CDATA[line1
+line2]]></ac:plain-text-body>
+	</ac:structured-macro>`
+	xmlB := `<ac:structured-macro ac:name="code">
+		<ac:plain-text-body><![CDATA[line1
+line2]]></ac:plain-text-body>
+		<ac:rich-text-body><p>Hello <strong>world</strong></p></ac:rich-text-body>
+		<ac:parameter ac:name="title">Example</ac:parameter>
+		<ac:parameter ac:name="language">go</ac:parameter>
+	</ac:structured-macro>`
+
+	payloadA := extractMacroPayload(mustMacroNode(t, xmlA))
+	payloadB := extractMacroPayload(mustMacroNode(t, xmlB))
+
+	if payloadA.Name != "code" || payloadB.Name != "code" {
+		t.Fatalf("unexpected payload name: A=%q B=%q", payloadA.Name, payloadB.Name)
+	}
+	if !reflect.DeepEqual(payloadA.Params, payloadB.Params) {
+		t.Fatalf("expected params to match, got A=%#v B=%#v", payloadA.Params, payloadB.Params)
+	}
+	if payloadA.PlainBody != payloadB.PlainBody {
+		t.Fatalf("expected plain body to match, got A=%q B=%q", payloadA.PlainBody, payloadB.PlainBody)
+	}
+	if payloadA.RichBody == nil || payloadB.RichBody == nil {
+		t.Fatalf("expected rich body in both payloads")
+	}
+	if strings.TrimSpace(payloadA.RichBody.InnerText()) != strings.TrimSpace(payloadB.RichBody.InnerText()) {
+		t.Fatalf("expected rich body text to match, got A=%q B=%q", payloadA.RichBody.InnerText(), payloadB.RichBody.InnerText())
+	}
+}
+
+func TestExtractMacroPayloadParamLastWins(t *testing.T) {
+	t.Parallel()
+
+	xml := `<ac:structured-macro ac:name="expand">
+		<ac:parameter ac:name="title">old</ac:parameter>
+		<ac:parameter ac:name="title">new</ac:parameter>
+	</ac:structured-macro>`
+	payload := extractMacroPayload(mustMacroNode(t, xml))
+	if payload.Params["title"] != "new" {
+		t.Fatalf("expected last value to win, got %q", payload.Params["title"])
+	}
+}
+
+func mustMacroNode(t *testing.T, macroXML string) *xmlquery.Node {
+	t.Helper()
+
+	wrapped := wrapStorageXML(macroXML)
+	doc, err := xmlquery.Parse(strings.NewReader(wrapped))
+	if err != nil {
+		t.Fatalf("xml parse error: %v", err)
+	}
+
+	root := xmlquery.FindOne(doc, "/"+wrapperTag)
+	if root == nil {
+		t.Fatalf("missing wrapper root")
+	}
+
+	for child := root.FirstChild; child != nil; child = child.NextSibling {
+		if child.Type != xmlquery.ElementNode {
+			continue
+		}
+		name := qualifiedName(child)
+		if name == "ac:structured-macro" || name == "ac:macro" {
+			return child
+		}
+	}
+	t.Fatalf("macro node not found")
+	return nil
 }

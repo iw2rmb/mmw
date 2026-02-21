@@ -8,6 +8,18 @@ import (
 	"github.com/iw2rmb/mmw/pkg/confcvt/model"
 )
 
+type macroPayload struct {
+	Name      string
+	Params    map[string]string
+	RichBody  *xmlquery.Node
+	PlainBody string
+}
+
+const (
+	warningUnsupportedStorageMacro = "unsupported_storage_macro"
+	unsupportedStorageMacroMessage = "unsupported storage macro rendered as raw HTML"
+)
+
 func (p *parser) parseACTaskList(node *xmlquery.Node) model.IRBlock {
 	list := model.IRBlock{Kind: model.BlockList}
 	for child := node.FirstChild; child != nil; child = child.NextSibling {
@@ -156,8 +168,82 @@ func (p *parser) parseACImageParts(node *xmlquery.Node) (string, string, map[str
 	return url, alt, attrs
 }
 
+func (p *parser) parseStructuredMacro(node *xmlquery.Node) parseFragment {
+	payload := extractMacroPayload(node)
+
+	switch payload.Name {
+	default:
+		return parseFragment{blocks: []model.IRBlock{p.unsupportedStructuredMacroBlock(node)}}
+	}
+}
+
+func (p *parser) parseInlineStructuredMacro(node *xmlquery.Node) []model.IRInline {
+	payload := extractMacroPayload(node)
+
+	switch payload.Name {
+	default:
+		return []model.IRInline{p.unsupportedStructuredMacroInline(node)}
+	}
+}
+
+func extractMacroPayload(node *xmlquery.Node) macroPayload {
+	return macroPayload{
+		Name:      strings.ToLower(strings.TrimSpace(selectAttrBySpace(node, "ac", "name"))),
+		Params:    macroParams(node),
+		RichBody:  firstMacroRichBody(node),
+		PlainBody: firstMacroPlainBody(node),
+	}
+}
+
+func firstMacroRichBody(node *xmlquery.Node) *xmlquery.Node {
+	return firstElementChild(node, "ac", "rich-text-body")
+}
+
+func firstMacroPlainBody(node *xmlquery.Node) string {
+	body := firstElementChild(node, "ac", "plain-text-body")
+	if body == nil {
+		return ""
+	}
+	return body.InnerText()
+}
+
+func macroParams(node *xmlquery.Node) map[string]string {
+	if node == nil {
+		return nil
+	}
+
+	params := make(map[string]string)
+	for child := node.FirstChild; child != nil; child = child.NextSibling {
+		if child.Type != xmlquery.ElementNode || qualifiedName(child) != "ac:parameter" {
+			continue
+		}
+		name := strings.TrimSpace(selectAttrBySpace(child, "ac", "name"))
+		if name == "" {
+			continue
+		}
+		params[name] = strings.TrimSpace(child.InnerText())
+	}
+
+	if len(params) == 0 {
+		return nil
+	}
+	return params
+}
+
+func (p *parser) unsupportedStructuredMacroBlock(node *xmlquery.Node) model.IRBlock {
+	p.addWarning(warningUnsupportedStorageMacro, unsupportedStorageMacroMessage, node)
+	return p.newRawHTMLFallback(node)
+}
+
+func (p *parser) unsupportedStructuredMacroInline(node *xmlquery.Node) model.IRInline {
+	p.addWarning(warningUnsupportedStorageMacro, unsupportedStorageMacroMessage, node)
+	return model.IRInline{
+		Kind: model.InlineRaw,
+		Text: node.OutputXML(true),
+	}
+}
+
 func (p *parser) newRawHTMLFallback(node *xmlquery.Node) model.IRBlock {
-	p.addWarning("unsupported_storage_macro", "unsupported storage macro rendered as raw HTML", node)
 	return model.IRBlock{
 		Kind: model.BlockRawHTML,
 		Text: strings.TrimSpace(node.OutputXML(true)),

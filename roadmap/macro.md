@@ -7,7 +7,7 @@ Documentation: `design/macro.md`, `design/xml.md`, `docs/xml.md`, `specs/xml.md`
 Legend: [ ] todo, [x] done.
 
 ## Phase 1: Macro Parsing Foundation
-- [ ] Add explicit structured-macro dispatch and normalized macro input model — remove ad-hoc fallback-first flow and make behavior deterministic per macro name
+- [x] Add explicit structured-macro dispatch and normalized macro input model — remove ad-hoc fallback-first flow and make behavior deterministic per macro name
   - Repository: `github.com/iw2rmb/mmw`
   - Component: `pkg/confcvt/parser/storage/parser.go`, `pkg/confcvt/parser/storage/macros.go`
   - Scope: Introduce dispatcher by `ac:name`; centralize helpers to read `ac:parameter`, `ac:rich-text-body`, `ac:plain-text-body`; keep unknown macros on explicit fallback path
@@ -25,7 +25,7 @@ Legend: [ ] todo, [x] done.
     ```
   - Tests: Unit tests for payload extraction (name/params/body precedence) — stable parse output for equivalent XML ordering
 
-- [ ] Normalize warning model for unsupported macros — ensure unsupported cases are transparent but isolated
+- [x] Normalize warning model for unsupported macros — ensure unsupported cases are transparent but isolated
   - Repository: `github.com/iw2rmb/mmw`
   - Component: `pkg/confcvt/parser/storage/macros.go`, `pkg/confcvt/model/ir.go`
   - Scope: Keep `unsupported_storage_macro` warnings only for truly unsupported macro names; remove warnings for macros moved to explicit handlers

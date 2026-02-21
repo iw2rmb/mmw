@@ -159,7 +159,7 @@ func (p *parser) parseNodeInBlockContext(node *xmlquery.Node) parseFragment {
 		}
 		return parseFragment{inlines: []model.IRInline{link}}
 	case "ac:structured-macro", "ac:macro":
-		return parseFragment{blocks: []model.IRBlock{p.newRawHTMLFallback(node)}}
+		return p.parseStructuredMacro(node)
 	}
 
 	if node.Prefix == "ac" {
@@ -456,12 +456,10 @@ func (p *parser) parseInlineNode(node *xmlquery.Node) []model.IRInline {
 	case "ac:placeholder":
 		return p.parseInlineChildren(node)
 	case "ac:structured-macro", "ac:macro":
-		p.addWarning("unsupported_storage_macro", "unsupported storage macro rendered as raw HTML", node)
-		return []model.IRInline{{Kind: model.InlineRaw, Text: node.OutputXML(true)}}
+		return p.parseInlineStructuredMacro(node)
 	}
 
 	if node.Prefix == "ac" {
-		p.addWarning("unsupported_storage_macro", "unsupported storage macro rendered as raw HTML", node)
 		return []model.IRInline{{Kind: model.InlineRaw, Text: node.OutputXML(true)}}
 	}
 

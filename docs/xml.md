@@ -119,4 +119,7 @@ Implemented packages and files:
 
 - Comprehensive required macro handling inventory and contracts are documented in `design/macro.md`.
 - Phased implementation plan is documented in `roadmap/macro.md`.
-- Current implementation status remains unchanged: only the macro/resource support listed above is implemented; broader `ac:structured-macro` coverage is planned work.
+- `roadmap/macro.md` Phase 1 is implemented:
+  - structured macro parsing now uses explicit dispatcher entrypoints with normalized payload extraction (`ac:name`, `ac:parameter`, `ac:rich-text-body`, `ac:plain-text-body`)
+  - `unsupported_storage_macro` warnings are emitted through isolated unsupported structured macro fallback paths
+- Broader semantic handling of named structured macros (for example `code`, `info`, `expand`) remains planned work in later roadmap phases.
