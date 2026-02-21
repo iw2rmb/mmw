@@ -101,3 +101,13 @@ Implemented packages and files:
 - CI quality gate now runs:
   - `go test ./... -count=1`
   - `git diff --exit-code`
+
+## Testdocs Runner
+
+- Batch runner for local `testdocs` corpus added:
+  - `testdocs/run_mmw.sh`
+  - `testdocs/.tools/mmw_batch/main.go`
+- Runner behavior:
+  - Processes all `testdocs/<page_id>/` folders with `content.json` + `body.storage.xml`, or only provided page IDs.
+  - Uses `confcvt.Convert` with `storage` format and writes outputs to `testdocs/out/*.md` (or `MMW_OUT_DIR`).
+  - Applies body-source fallbacks (`body.storage.xml`, `content.json` storage/export values) and tolerant normalization for malformed entities/markup in real exports.
