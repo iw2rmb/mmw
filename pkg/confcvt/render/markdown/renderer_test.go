@@ -297,3 +297,38 @@ func TestRenderInlineEmphasisBoundarySpacing(t *testing.T) {
 		})
 	}
 }
+
+func TestRenderSkipsEmptyFormattingDelimiters(t *testing.T) {
+	t.Parallel()
+
+	doc := model.IRDocument{
+		Blocks: []model.IRBlock{
+			{
+				Kind: model.BlockParagraph,
+				Inlines: []model.IRInline{
+					{Kind: model.InlineText, Text: "Channel -"},
+					{Kind: model.InlineStrong},
+					{
+						Kind: model.InlineLink,
+						URL:  "https://time.tbank.ru/tinkoff/channels/origination-platform-ask",
+						Children: []model.IRInline{
+							{Kind: model.InlineText, Text: "origination-platform-ask"},
+						},
+					},
+					{Kind: model.InlineEm},
+					{Kind: model.InlineCode},
+				},
+			},
+		},
+	}
+
+	got, err := Render(doc)
+	if err != nil {
+		t.Fatalf("render: %v", err)
+	}
+
+	want := "Channel -[origination-platform-ask](https://time.tbank.ru/tinkoff/channels/origination-platform-ask)\n"
+	if got != want {
+		t.Fatalf("markdown mismatch:\n--- got ---\n%s\n--- want ---\n%s", got, want)
+	}
+}

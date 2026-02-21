@@ -64,6 +64,7 @@ Implemented packages and files:
 - Shared IR model is available in `pkg/confcvt/model` for parser/renderer integration.
 - Internal markdown renderer `render/markdown.Render(doc)` is implemented and deterministic.
 - Inline emphasis boundary spacing is normalized so glued `strong`/`em` markers are separated from adjacent token text for stable markdown rendering.
+- Empty inline formatting markers (`strong`, `em`, `code`) are dropped when their rendered payload is whitespace-only, so empty wrappers do not emit marker-only artifacts like `****`.
 - Markdown escaping now treats underscores contextually:
   - plain text escapes `_` only when it can act as an emphasis delimiter (`_wrapped_`), and keeps identifier underscores unchanged (`user_id`)
   - inline code keeps raw code text (except backtick escaping), so markdown metacharacters like `*`, `_`, `[`, `]` are not escaped inside code spans

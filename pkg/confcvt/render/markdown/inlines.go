@@ -51,11 +51,22 @@ func renderInlineWithContext(inline model.IRInline, ctx inlineRenderContext) str
 	case model.InlineText:
 		return ctx.escape(inline.Text)
 	case model.InlineStrong:
-		return "**" + renderInlineTextWithContext(inline, ctx) + "**"
+		rendered := renderInlineTextWithContext(inline, ctx)
+		if strings.TrimSpace(rendered) == "" {
+			return ""
+		}
+		return "**" + rendered + "**"
 	case model.InlineEm:
-		return "*" + renderInlineTextWithContext(inline, ctx) + "*"
+		rendered := renderInlineTextWithContext(inline, ctx)
+		if strings.TrimSpace(rendered) == "" {
+			return ""
+		}
+		return "*" + rendered + "*"
 	case model.InlineCode:
 		text := inlinePlainText(inline)
+		if strings.TrimSpace(text) == "" {
+			return ""
+		}
 		text = strings.ReplaceAll(text, "`", "\\`")
 		return "`" + text + "`"
 	case model.InlineLink:
