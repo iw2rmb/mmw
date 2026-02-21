@@ -24,3 +24,6 @@ go.work.sum
 # IDE/editor
 .vscode/
 .idea/
+
+# Test documentation
+testdocs/

@@ -8,7 +8,7 @@ Steps below.
 
 | Step | Action |
 | --- | --- |
-| 1 | Check \[Main Guide\](https://example.com/main-guide) |
+| 1 | Check [Main Guide](https://example.com/main-guide) |
 
 Children (all=false)
 

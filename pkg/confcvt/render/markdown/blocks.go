@@ -219,8 +219,8 @@ func renderTableRow(row model.IRTableRow, columns int) string {
 			cells[col] = ""
 			continue
 		}
-		raw := renderInlines(row.Cells[col].Inlines)
-		cells[col] = sanitize.EscapeTableCellText(strings.TrimSpace(raw))
+		raw := renderTableCellInlines(row.Cells[col].Inlines)
+		cells[col] = strings.TrimSpace(raw)
 	}
 
 	return "| " + strings.Join(cells, " | ") + " |"

@@ -39,12 +39,16 @@ func NormalizeWhitespace(s string) string {
 	return strings.TrimSpace(s)
 }
 
-// EscapeTableCellText escapes a markdown table cell and keeps line breaks readable.
-func EscapeTableCellText(s string) string {
+// EscapeMarkdownTableText escapes plain text in markdown table cells.
+func EscapeMarkdownTableText(s string) string {
+	return EscapeMarkdownText(s)
+}
+
+// NormalizeTableCellBreaks keeps markdown table rows single-line while preserving readability.
+func NormalizeTableCellBreaks(s string) string {
 	if s == "" {
 		return ""
 	}
 
-	s = EscapeMarkdownText(s)
 	return strings.ReplaceAll(s, "\n", "<br>")
 }

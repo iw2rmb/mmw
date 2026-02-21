@@ -130,3 +130,70 @@ func TestRenderDeterministicAndTrailingNewline(t *testing.T) {
 		t.Fatalf("unexpected output: got %q, want %q", first, "alpha\n")
 	}
 }
+
+func TestRenderTableCellPreservesInlineMarkdown(t *testing.T) {
+	t.Parallel()
+
+	doc := model.IRDocument{
+		Blocks: []model.IRBlock{
+			{
+				Kind: model.BlockTable,
+				Rows: []model.IRTableRow{
+					{
+						Header: true,
+						Cells: []model.IRTableCell{
+							{
+								Inlines: []model.IRInline{
+									{Kind: model.InlineText, Text: "Action"},
+								},
+							},
+						},
+					},
+					{
+						Cells: []model.IRTableCell{
+							{
+								Inlines: []model.IRInline{
+									{Kind: model.InlineText, Text: "Check "},
+									{
+										Kind: model.InlineLink,
+										URL:  "https://example.com/main-guide",
+										Children: []model.IRInline{
+											{Kind: model.InlineText, Text: "Main Guide"},
+										},
+									},
+									{Kind: model.InlineText, Text: " with "},
+									{
+										Kind: model.InlineStrong,
+										Children: []model.IRInline{
+											{Kind: model.InlineText, Text: "bold"},
+										},
+									},
+									{Kind: model.InlineText, Text: " and "},
+									{
+										Kind: model.InlineEm,
+										Children: []model.IRInline{
+											{Kind: model.InlineText, Text: "em"},
+										},
+									},
+									{Kind: model.InlineText, Text: " and "},
+									{Kind: model.InlineCode, Text: "x*y"},
+									{Kind: model.InlineText, Text: " and value | v\nnext"},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	got, err := Render(doc)
+	if err != nil {
+		t.Fatalf("render: %v", err)
+	}
+
+	want := "| Action |\n| --- |\n| Check [Main Guide](https://example.com/main-guide) with **bold** and *em* and `x\\*y` and value \\| v<br>next |\n"
+	if got != want {
+		t.Fatalf("markdown mismatch:\n--- got ---\n%s\n--- want ---\n%s", got, want)
+	}
+}
