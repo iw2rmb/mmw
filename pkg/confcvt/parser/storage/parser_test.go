@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/iw2rmb/mmw/pkg/confcvt/model"
@@ -63,6 +64,35 @@ func TestParseStorageTables(t *testing.T) {
 	}
 	if got := table.Rows[2].Cells[0].ColSpan; got != 1 {
 		t.Fatalf("unexpected colspan defaulted value: got %d, want 1", got)
+	}
+}
+
+func TestParseStorageTableCellAdjacentParagraphsPreserveBreak(t *testing.T) {
+	t.Parallel()
+
+	input := `<table><tbody><tr><td><p>first</p><p>second</p></td></tr></tbody></table>`
+	doc, err := ParseStorage(input)
+	if err != nil {
+		t.Fatalf("ParseStorage error: %v", err)
+	}
+	if len(doc.Blocks) != 1 {
+		t.Fatalf("unexpected block count: got %d, want 1", len(doc.Blocks))
+	}
+
+	table := doc.Blocks[0]
+	if table.Kind != model.BlockTable {
+		t.Fatalf("unexpected block kind: got %s, want %s", table.Kind, model.BlockTable)
+	}
+	if len(table.Rows) != 1 || len(table.Rows[0].Cells) != 1 {
+		t.Fatalf("unexpected table shape: %#v", table.Rows)
+	}
+
+	cellInlines := table.Rows[0].Cells[0].Inlines
+	if len(cellInlines) == 0 {
+		t.Fatalf("expected table cell content")
+	}
+	if !strings.Contains(cellInlines[0].Text, "\n") {
+		t.Fatalf("expected preserved paragraph break in cell inlines, got %#v", cellInlines)
 	}
 }
 

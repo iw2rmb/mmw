@@ -341,7 +341,7 @@ func (p *parser) parseTableBlock(node *xmlquery.Node) model.IRBlock {
 				row.Header = true
 			}
 
-			tableCell := model.IRTableCell{Inlines: p.parseInlineChildren(cell)}
+			tableCell := model.IRTableCell{Inlines: p.parseTableCellInlines(cell)}
 			if tableCell.ColSpan = parsePositiveInt(cell.SelectAttr("colspan")); tableCell.ColSpan == 0 {
 				tableCell.ColSpan = 1
 			}
@@ -375,6 +375,55 @@ func findTableRowNodes(table *xmlquery.Node) []*xmlquery.Node {
 		}
 	}
 	return rows
+}
+
+func (p *parser) parseTableCellInlines(cell *xmlquery.Node) []model.IRInline {
+	blocks := p.parseBlockChildren(cell)
+	if len(blocks) == 0 {
+		return nil
+	}
+
+	inlines := make([]model.IRInline, 0, len(blocks))
+	for idx, block := range blocks {
+		if idx > 0 {
+			inlines = append(inlines, model.IRInline{Kind: model.InlineText, Text: "\n"})
+		}
+		inlines = append(inlines, p.blockToTableCellInlines(block)...)
+	}
+
+	return cleanupInlines(inlines)
+}
+
+func (p *parser) blockToTableCellInlines(block model.IRBlock) []model.IRInline {
+	var inlines []model.IRInline
+
+	switch block.Kind {
+	case model.BlockParagraph, model.BlockHeading, model.BlockListItem, model.BlockTaskItem:
+		inlines = append(inlines, cloneInlines(block.Inlines)...)
+	case model.BlockCode:
+		inlines = append(inlines, model.IRInline{Kind: model.InlineCode, Text: block.Text})
+	case model.BlockImage:
+		inlines = append(inlines, model.IRInline{Kind: model.InlineImage, Text: block.Text, URL: block.URL, Attrs: block.Attrs})
+	case model.BlockRawHTML:
+		inlines = append(inlines, model.IRInline{Kind: model.InlineRaw, Text: block.Text})
+	default:
+		if block.Text != "" {
+			inlines = append(inlines, model.IRInline{Kind: model.InlineText, Text: block.Text})
+		}
+	}
+
+	for _, child := range block.Children {
+		childInlines := p.blockToTableCellInlines(child)
+		if len(childInlines) == 0 {
+			continue
+		}
+		if len(inlines) > 0 {
+			inlines = append(inlines, model.IRInline{Kind: model.InlineText, Text: "\n"})
+		}
+		inlines = append(inlines, childInlines...)
+	}
+
+	return inlines
 }
 
 func parsePositiveInt(raw string) int {
@@ -582,6 +631,16 @@ func cleanupInlines(inlines []model.IRInline) []model.IRInline {
 		return nil
 	}
 
+	return out
+}
+
+func cloneInlines(in []model.IRInline) []model.IRInline {
+	if len(in) == 0 {
+		return nil
+	}
+
+	out := make([]model.IRInline, len(in))
+	copy(out, in)
 	return out
 }
 
