@@ -3,7 +3,9 @@
 Related docs:
 - `README.md`
 - `roadmap/xml.md`
+- `roadmap/macro.md`
 - `design/xml.md`
+- `design/macro.md`
 - `research/high.md`
 - `specs/README.md`
 - `specs/xml.md`
@@ -68,6 +70,7 @@ Implemented packages and files:
   - `ac:task-list`, `ac:link`, `ac:image`, `ac:layout`, `ac:placeholder`
   - `ri:url`, `ri:attachment`, `ri:page`
   - unsupported `ac:*` macros fallback to `BlockRawHTML` with warnings
+  - `ac:structured-macro` wrappers such as `ac:rich-text-body` are still emitted for unsupported macro names via raw fallback
 - ADF parser supports:
   - `paragraph`, `heading`, `bulletList`, `orderedList`, `listItem`, `taskList`, `taskItem`
   - `codeBlock`, `blockquote`, `rule`, `table`, `tableRow`, `tableCell`, `tableHeader`
@@ -111,3 +114,9 @@ Implemented packages and files:
   - Processes all `testdocs/<page_id>/` folders with `content.json` + `body.storage.xml`, or only provided page IDs.
   - Uses `confcvt.Convert` with `storage` format and writes outputs to `testdocs/out/*.md` (or `MMW_OUT_DIR`).
   - Applies body-source fallbacks (`body.storage.xml`, `content.json` storage/export values) and tolerant normalization for malformed entities/markup in real exports.
+
+## Macro Coverage Plan Status
+
+- Comprehensive required macro handling inventory and contracts are documented in `design/macro.md`.
+- Phased implementation plan is documented in `roadmap/macro.md`.
+- Current implementation status remains unchanged: only the macro/resource support listed above is implemented; broader `ac:structured-macro` coverage is planned work.
