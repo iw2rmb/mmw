@@ -64,6 +64,9 @@ Implemented packages and files:
 - Shared IR model is available in `pkg/confcvt/model` for parser/renderer integration.
 - Internal markdown renderer `render/markdown.Render(doc)` is implemented and deterministic.
 - Inline emphasis boundary spacing is normalized so glued `strong`/`em` markers are separated from adjacent token text for stable markdown rendering.
+- Markdown escaping now treats underscores contextually:
+  - plain text escapes `_` only when it can act as an emphasis delimiter (`_wrapped_`), and keeps identifier underscores unchanged (`user_id`)
+  - inline code keeps raw code text (except backtick escaping), so markdown metacharacters like `*`, `_`, `[`, `]` are not escaped inside code spans
 - Internal normalizer `normalize.Normalize(doc, opts)` is implemented for heading ids, lists, links, and tables.
 - Internal storage parser `parser/storage.ParseStorage(input)` is implemented and returns shared IR with warnings.
 - Internal ADF parser `parser/adf.ParseADF(input)` is implemented and returns shared IR with warnings.

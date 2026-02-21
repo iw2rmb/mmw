@@ -55,7 +55,7 @@ func renderInlineWithContext(inline model.IRInline, ctx inlineRenderContext) str
 	case model.InlineEm:
 		return "*" + renderInlineTextWithContext(inline, ctx) + "*"
 	case model.InlineCode:
-		text := renderInlineTextWithContext(inline, ctx)
+		text := inlinePlainText(inline)
 		text = strings.ReplaceAll(text, "`", "\\`")
 		return "`" + text + "`"
 	case model.InlineLink:

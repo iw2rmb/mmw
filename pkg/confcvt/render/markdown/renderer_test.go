@@ -94,7 +94,7 @@ func TestRenderMarkdownFixture(t *testing.T) {
 		t.Fatalf("render: %v", err)
 	}
 
-	want := "## Title\n\nSee [Anchor](#anchor-link) and `x\\*y`\n\n- first\n- [x] done\n- parent\n  - child\n\n| H1 | H2 |\n| --- | --- |\n| A | B |\n\n```go\nfmt.Println(\"hi\")\n```\n"
+	want := "## Title\n\nSee [Anchor](#anchor-link) and `x*y`\n\n- first\n- [x] done\n- parent\n  - child\n\n| H1 | H2 |\n| --- | --- |\n| A | B |\n\n```go\nfmt.Println(\"hi\")\n```\n"
 	if got != want {
 		t.Fatalf("markdown mismatch:\n--- got ---\n%s\n--- want ---\n%s", got, want)
 	}
@@ -192,7 +192,33 @@ func TestRenderTableCellPreservesInlineMarkdown(t *testing.T) {
 		t.Fatalf("render: %v", err)
 	}
 
-	want := "| Action |\n| --- |\n| Check [Main Guide](https://example.com/main-guide) with **bold** and *em* and `x\\*y` and value \\| v<br />next |\n"
+	want := "| Action |\n| --- |\n| Check [Main Guide](https://example.com/main-guide) with **bold** and *em* and `x*y` and value \\| v<br />next |\n"
+	if got != want {
+		t.Fatalf("markdown mismatch:\n--- got ---\n%s\n--- want ---\n%s", got, want)
+	}
+}
+
+func TestRenderUnderscoreEscapingInTextAndCode(t *testing.T) {
+	t.Parallel()
+
+	doc := model.IRDocument{
+		Blocks: []model.IRBlock{
+			{
+				Kind: model.BlockParagraph,
+				Inlines: []model.IRInline{
+					{Kind: model.InlineText, Text: "text user_id and _wrapped_ and "},
+					{Kind: model.InlineCode, Text: "code user_id _wrapped_"},
+				},
+			},
+		},
+	}
+
+	got, err := Render(doc)
+	if err != nil {
+		t.Fatalf("render: %v", err)
+	}
+
+	want := "text user_id and \\_wrapped\\_ and `code user_id _wrapped_`\n"
 	if got != want {
 		t.Fatalf("markdown mismatch:\n--- got ---\n%s\n--- want ---\n%s", got, want)
 	}
