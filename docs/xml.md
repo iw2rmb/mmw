@@ -16,6 +16,7 @@ Completed roadmap phase:
 - Phase 3: Storage Format Parser
 - Phase 4: ADF Parser
 - Phase 5: Conversion Orchestrator
+- Phase 6: Test Fixtures and Quality Gates
 
 Implemented packages and files:
 - `pkg/confcvt/convert.go`
@@ -24,6 +25,7 @@ Implemented packages and files:
 - `pkg/confcvt/model/contract.go`
 - `pkg/confcvt/model/ir.go`
 - `pkg/confcvt/convert_test.go`
+- `pkg/confcvt/fixtures_test.go`
 - `pkg/confcvt/model/ir_test.go`
 - `pkg/confcvt/normalize/normalize.go`
 - `pkg/confcvt/normalize/headings.go`
@@ -49,6 +51,10 @@ Implemented packages and files:
 - `pkg/confcvt/parser/adf/nodes_test.go`
 - `pkg/confcvt/parser/adf/marks_test.go`
 - `pkg/confcvt/parser/adf/parity_test.go`
+- `.github/workflows/ci.yml`
+- `testdata/storage/*.xml`
+- `testdata/adf/*.json`
+- `testdata/golden/*.md`
 
 ## Public API Available Today
 
@@ -81,8 +87,17 @@ Implemented packages and files:
   - `ErrInvalidStorageXML` (used when storage parsing fails in `Convert`)
   - `ErrDateParse`
 
-## Current Limitations
+## Phase 6 Additions
 
-- Phase 6 fixture corpus and deterministic CI quality gates are not implemented yet.
-
-This is planned in Phase 6 in `roadmap/xml.md`.
+- Fixture corpus added for minimal/medium/complex scenarios:
+  - `headings_links`
+  - `tasks_tables_anchors`
+  - `macros_mixed_marks`
+- Golden markdown snapshots are now stored in `testdata/golden`.
+- End-to-end fixture tests now verify:
+  - storage and ADF parity
+  - deterministic output on repeated runs
+  - selected metadata fields (`Title`, `Date`, `Labels`)
+- CI quality gate now runs:
+  - `go test ./... -count=1`
+  - `git diff --exit-code`

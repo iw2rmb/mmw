@@ -1,0 +1,86 @@
+{
+  "type": "doc",
+  "version": 1,
+  "content": [
+    {
+      "type": "heading",
+      "attrs": {"level": 3},
+      "content": [{"type": "text", "text": "Work Items"}]
+    },
+    {
+      "type": "taskList",
+      "content": [
+        {
+          "type": "taskItem",
+          "attrs": {"state": "TODO"},
+          "content": [
+            {"type": "paragraph", "content": [{"type": "text", "text": "Task one"}]}
+          ]
+        },
+        {
+          "type": "taskItem",
+          "attrs": {"state": "DONE"},
+          "content": [
+            {"type": "paragraph", "content": [{"type": "text", "text": "Task two"}]}
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {"type": "text", "text": "See "},
+        {
+          "type": "text",
+          "text": "sprint plan",
+          "marks": [{"type": "link", "attrs": {"href": "#Sprint Plan"}}]
+        },
+        {"type": "text", "text": "."}
+      ]
+    },
+    {
+      "type": "table",
+      "content": [
+        {
+          "type": "tableRow",
+          "content": [
+            {
+              "type": "tableHeader",
+              "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Owner"}]}]
+            },
+            {
+              "type": "tableHeader",
+              "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Status"}]}]
+            }
+          ]
+        },
+        {
+          "type": "tableRow",
+          "content": [
+            {
+              "type": "tableCell",
+              "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Ana"}]}]
+            },
+            {
+              "type": "tableCell",
+              "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Open"}]}]
+            }
+          ]
+        },
+        {
+          "type": "tableRow",
+          "content": [
+            {
+              "type": "tableCell",
+              "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Ben"}]}]
+            },
+            {
+              "type": "tableCell",
+              "content": [{"type": "paragraph", "content": [{"type": "text", "text": "Done"}]}]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

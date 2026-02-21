@@ -1,0 +1,28 @@
+<h3>Work Items</h3>
+<ac:task-list>
+  <ac:task>
+    <ac:task-status>incomplete</ac:task-status>
+    <ac:task-body>Task one</ac:task-body>
+  </ac:task>
+  <ac:task>
+    <ac:task-status>complete</ac:task-status>
+    <ac:task-body>Task two</ac:task-body>
+  </ac:task>
+</ac:task-list>
+<p>See <a href="#Sprint Plan">sprint plan</a>.</p>
+<table>
+  <tbody>
+    <tr>
+      <th>Owner</th>
+      <th>Status</th>
+    </tr>
+    <tr>
+      <td>Ana</td>
+      <td>Open</td>
+    </tr>
+    <tr>
+      <td>Ben</td>
+      <td>Done</td>
+    </tr>
+  </tbody>
+</table>

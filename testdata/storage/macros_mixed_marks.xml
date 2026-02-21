@@ -1,0 +1,18 @@
+<ac:layout>
+  <ac:layout-section ac:type="single">
+    <ac:layout-cell>
+      <h2>Macro Mix</h2>
+      <p><a href="https://example.com/runbook">Runbook</a> and <strong>bold</strong> + <em>emphasis</em> + <code>x*y</code>.</p>
+      <ac:task-list>
+        <ac:task>
+          <ac:task-status>complete</ac:task-status>
+          <ac:task-body>shipped</ac:task-body>
+        </ac:task>
+        <ac:task>
+          <ac:task-status>incomplete</ac:task-status>
+          <ac:task-body>follow-up</ac:task-body>
+        </ac:task>
+      </ac:task-list>
+    </ac:layout-cell>
+  </ac:layout-section>
+</ac:layout>

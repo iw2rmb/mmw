@@ -131,7 +131,7 @@ Legend: [ ] todo, [x] done.
   - Tests: End-to-end contract tests for both formats — metadata fields roundtrip and `Markdown` produced deterministically
 
 ## Phase 6: Test Fixtures and Quality Gates
-- [ ] Build fixture corpus and golden outputs — ensure regression safety across both formats
+- [x] Build fixture corpus and golden outputs — ensure regression safety across both formats
   - Repository: `github.com/iw2rmb/mmw`
   - Component: `testdata/storage`, `testdata/adf`, `testdata/golden`
   - Scope: Add minimal, medium, and complex fixtures including tables, task lists, anchors, macros, and mixed inline marks
@@ -143,7 +143,7 @@ Legend: [ ] todo, [x] done.
     ```
   - Tests: Golden-test suite compares full markdown output and selected metadata fields — no diff in golden snapshots
 
-- [ ] Add CI checks for deterministic rendering — stop nondeterministic output drift
+- [x] Add CI checks for deterministic rendering — stop nondeterministic output drift
   - Repository: `github.com/iw2rmb/mmw`
   - Component: CI workflow and test command docs
   - Scope: Define one canonical test command and enforce no snapshot drift in CI

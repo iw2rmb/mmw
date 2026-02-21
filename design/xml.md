@@ -219,8 +219,23 @@ Public API boundary:
   - ADF parse failures -> `ErrInvalidADFJSON`
 - Metadata handling moved into `pkg/confcvt/metadata/metadata.go` for reusable date parsing and defensive-copy envelope assembly.
 
+## Phase 6 Implemented Rules
+
+- Fixture corpus added under:
+  - `testdata/storage`
+  - `testdata/adf`
+  - `testdata/golden`
+- New fixture-driven end-to-end suite in `pkg/confcvt/fixtures_test.go` validates:
+  - golden markdown equality
+  - storage/adf semantic parity
+  - deterministic output on repeated conversions
+  - selected metadata passthrough checks (`Title`, `Date`, `Labels`)
+- Deterministic CI quality gate added in `.github/workflows/ci.yml`:
+  - `go test ./... -count=1`
+  - `git diff --exit-code`
+
 ## Implementation Status
 
 - Current implementation state is tracked in `docs/xml.md`.
-- Phases 1-5 (`pkg/confcvt` skeleton/contracts/validation + IR/normalize/renderer + storage parser + ADF parser + conversion orchestrator) are implemented.
-- Phase 6+ remain design targets and are tracked in `roadmap/xml.md`.
+- Phases 1-6 (`pkg/confcvt` skeleton/contracts/validation + IR/normalize/renderer + storage parser + ADF parser + conversion orchestrator + fixture corpus + deterministic CI gates) are implemented.
+- Phase 7+ remain design targets and are tracked in `roadmap/xml.md`.
