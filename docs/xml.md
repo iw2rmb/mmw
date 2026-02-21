@@ -63,6 +63,7 @@ Implemented packages and files:
 - `confcvt.Convert(ctx, req)` validates request format/body, routes format parser, applies normalization, renders markdown, and returns `model.ConvertResult`.
 - Shared IR model is available in `pkg/confcvt/model` for parser/renderer integration.
 - Internal markdown renderer `render/markdown.Render(doc)` is implemented and deterministic.
+- Inline emphasis boundary spacing is normalized so glued `strong`/`em` markers are separated from adjacent token text for stable markdown rendering.
 - Internal normalizer `normalize.Normalize(doc, opts)` is implemented for heading ids, lists, links, and tables.
 - Internal storage parser `parser/storage.ParseStorage(input)` is implemented and returns shared IR with warnings.
 - Internal ADF parser `parser/adf.ParseADF(input)` is implemented and returns shared IR with warnings.

@@ -197,3 +197,77 @@ func TestRenderTableCellPreservesInlineMarkdown(t *testing.T) {
 		t.Fatalf("markdown mismatch:\n--- got ---\n%s\n--- want ---\n%s", got, want)
 	}
 }
+
+func TestRenderInlineEmphasisBoundarySpacing(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		inlines []model.IRInline
+		want    string
+	}{
+		{
+			name: "space after bold when glued to text",
+			inlines: []model.IRInline{
+				{
+					Kind: model.InlineStrong,
+					Children: []model.IRInline{
+						{Kind: model.InlineText, Text: "Application:"},
+					},
+				},
+				{Kind: model.InlineText, Text: "top-application-prefill"},
+			},
+			want: "**Application:** top-application-prefill\n",
+		},
+		{
+			name: "space before italic when glued after label colon",
+			inlines: []model.IRInline{
+				{Kind: model.InlineText, Text: "Application:"},
+				{
+					Kind: model.InlineEm,
+					Children: []model.IRInline{
+						{Kind: model.InlineText, Text: "top-application-prefill"},
+					},
+				},
+			},
+			want: "Application: *top-application-prefill*\n",
+		},
+		{
+			name: "no space inserted before punctuation",
+			inlines: []model.IRInline{
+				{
+					Kind: model.InlineStrong,
+					Children: []model.IRInline{
+						{Kind: model.InlineText, Text: "Application"},
+					},
+				},
+				{Kind: model.InlineText, Text: ","},
+			},
+			want: "**Application**,\n",
+		},
+	}
+
+	for _, tt := range tests {
+		tt := tt
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			doc := model.IRDocument{
+				Blocks: []model.IRBlock{
+					{
+						Kind:    model.BlockParagraph,
+						Inlines: tt.inlines,
+					},
+				},
+			}
+
+			got, err := Render(doc)
+			if err != nil {
+				t.Fatalf("render: %v", err)
+			}
+			if got != tt.want {
+				t.Fatalf("markdown mismatch:\n--- got ---\n%s\n--- want ---\n%s", got, tt.want)
+			}
+		})
+	}
+}
