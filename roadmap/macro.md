@@ -94,7 +94,7 @@ Legend: [ ] todo, [x] done.
   - Tests: Nested section/column/localtab fixtures — output contains parsed content only, without macro wrapper XML
 
 ## Phase 5: Integration/Widget Macros
-- [ ] Implement deterministic placeholders/representations for integration macros — avoid lossy or raw fallback for required corpus macros
+- [x] Implement deterministic placeholders/representations for integration macros — avoid lossy or raw fallback for required corpus macros
   - Repository: `github.com/iw2rmb/mmw`
   - Component: `pkg/confcvt/parser/storage/macros.go`, `pkg/confcvt/render/markdown/*`
   - Scope: Handle `toc`, `children`, `jira`, `plantumlrender`, `gliffy`; define stable markdown representation policy per macro (content, params, and placeholders)

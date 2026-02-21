@@ -57,11 +57,11 @@ All listed `ac:structured-macro` names are required to be handled explicitly (no
 | `code` | Render fenced code block from `ac:plain-text-body` with language/title params when present. |
 | `status` | Render inline status text from params (`title`, `colour`) without raw XML. |
 | `anchor` | Convert to deterministic markdown anchor target/id marker. |
-| `toc` | Convert to deterministic placeholder/comment or explicit TOC marker (no raw XML). |
-| `children` | Convert to deterministic placeholder/comment or explicit children marker (no raw XML). |
-| `jira` | Convert to deterministic markdown link/text from macro parameters. |
-| `plantumlrender` | Preserve diagram content from rich/plain body in deterministic markdown block. |
-| `gliffy` | Convert macro metadata to deterministic markdown placeholder/link block. |
+| `toc` | Render explicit deterministic marker text (`TOC` + sorted normalized params). |
+| `children` | Render explicit deterministic marker text (`Children` + sorted normalized params). |
+| `jira` | Render deterministic link from params: `jira://<key>` or `jira://jql?...` with stable label. |
+| `plantumlrender` | Render deterministic PlantUML fenced code block (`plantuml`) from plain/rich body, with optional title paragraph. |
+| `gliffy` | Render explicit deterministic marker text (`Gliffy diagram` + sorted normalized params). |
 | `htmlcomment` | Ignore wrapper, parse body content deterministically, do not leak XML tags. |
 
 ## Required Nested `ac:*` Element Handling

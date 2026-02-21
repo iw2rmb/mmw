@@ -68,7 +68,7 @@ Implemented packages and files:
 - Internal ADF parser `parser/adf.ParseADF(input)` is implemented and returns shared IR with warnings.
 - Storage macros/resources support includes:
   - `ac:task-list`, `ac:link`, `ac:image`, `ac:layout`, `ac:placeholder`
-  - structured macro support for `code`, `info`, `note`, `warning`, `status`, `expand`, `details`, `anchor`, `section`, `column`, `localtabgroup`, `localtab`, `multiexcerpt`, `htmlcomment`
+  - structured macro support for `code`, `info`, `note`, `warning`, `status`, `expand`, `details`, `anchor`, `section`, `column`, `localtabgroup`, `localtab`, `multiexcerpt`, `htmlcomment`, `toc`, `children`, `jira`, `plantumlrender`, `gliffy`
   - unwrap handling for nested `ac:rich-text-body`, `ac:plain-text-body`, `ac:parameter`, `ac:inline-comment-marker`
   - `ri:url`, `ri:attachment`, `ri:page`, `ri:user`
   - unsupported `ac:*` macros outside explicitly handled names fallback to `BlockRawHTML`/`InlineRaw` with warnings
@@ -80,6 +80,10 @@ Implemented packages and files:
     - `anchor` -> deterministic marker form (`{#id}`)
     - `section`/`column`/`localtabgroup`/`multiexcerpt`/`htmlcomment` -> container flattening of parsed body blocks
     - `localtab` -> deterministic tab title paragraph (`Tab: <title>`) plus parsed body blocks
+    - `toc`/`children` -> deterministic visible marker paragraphs/code tokens with sorted normalized params
+    - `jira` -> deterministic link rendering via pseudo URL (`jira://<key>` or `jira://jql?...`)
+    - `plantumlrender` -> deterministic `plantuml` fenced code block sourced from plain/rich macro body, optional title paragraph
+    - `gliffy` -> deterministic visible marker paragraph/code token (`Gliffy diagram`)
 - ADF parser supports:
   - `paragraph`, `heading`, `bulletList`, `orderedList`, `listItem`, `taskList`, `taskItem`
   - `codeBlock`, `blockquote`, `rule`, `table`, `tableRow`, `tableCell`, `tableHeader`
@@ -140,3 +144,6 @@ Implemented packages and files:
 - `roadmap/macro.md` Phase 4 is implemented:
   - structured macro handlers added for `section`, `column`, `localtabgroup`, `localtab`, `multiexcerpt`, and `htmlcomment`
   - supported Phase 4 macros no longer emit `unsupported_storage_macro` warnings or raw structured-macro fallback wrappers
+- `roadmap/macro.md` Phase 5 is implemented:
+  - structured macro handlers added for `toc`, `children`, `jira`, `plantumlrender`, and `gliffy`
+  - supported Phase 5 macros no longer emit `unsupported_storage_macro` warnings or raw structured-macro fallback wrappers

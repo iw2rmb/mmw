@@ -2,6 +2,8 @@ package storage
 
 import (
 	"fmt"
+	"net/url"
+	"sort"
 	"strings"
 
 	"github.com/antchfx/xmlquery"
@@ -186,6 +188,8 @@ func (p *parser) parseStructuredMacro(node *xmlquery.Node) parseFragment {
 		return p.parseMacroContainer(payload)
 	case "localtab":
 		return p.parseMacroLocalTab(payload)
+	case "toc", "children", "jira", "plantumlrender", "gliffy":
+		return p.parseMacroIntegration(payload)
 	default:
 		return parseFragment{blocks: []model.IRBlock{p.unsupportedStructuredMacroBlock(node)}}
 	}
@@ -209,6 +213,8 @@ func (p *parser) parseInlineStructuredMacro(node *xmlquery.Node) []model.IRInlin
 		return p.parseMacroContainerInline(payload)
 	case "localtab":
 		return p.parseMacroLocalTabInline(payload)
+	case "toc", "children", "jira", "plantumlrender", "gliffy":
+		return p.parseMacroIntegrationInline(payload)
 	default:
 		return []model.IRInline{p.unsupportedStructuredMacroInline(node)}
 	}
@@ -328,6 +334,104 @@ func (p *parser) parseMacroLocalTabInline(payload macroPayload) []model.IRInline
 	return prefixBodyInlines(prefix+": "+title, p.parseMacroBodyInlines(payload))
 }
 
+func (p *parser) parseMacroIntegration(payload macroPayload) parseFragment {
+	switch payload.Name {
+	case "toc":
+		return parseFragment{blocks: []model.IRBlock{newParagraphTextBlock(macroMarkerText("TOC", payload))}}
+	case "children":
+		return parseFragment{blocks: []model.IRBlock{newParagraphTextBlock(macroMarkerText("Children", payload))}}
+	case "jira":
+		return p.parseMacroJira(payload)
+	case "plantumlrender":
+		return p.parseMacroPlantUML(payload)
+	case "gliffy":
+		return parseFragment{blocks: []model.IRBlock{newParagraphTextBlock(macroMarkerText("Gliffy diagram", payload))}}
+	default:
+		return parseFragment{}
+	}
+}
+
+func (p *parser) parseMacroIntegrationInline(payload macroPayload) []model.IRInline {
+	switch payload.Name {
+	case "toc":
+		return []model.IRInline{{Kind: model.InlineCode, Text: macroMarkerText("TOC", payload)}}
+	case "children":
+		return []model.IRInline{{Kind: model.InlineCode, Text: macroMarkerText("Children", payload)}}
+	case "jira":
+		return p.parseMacroJiraInline(payload)
+	case "plantumlrender":
+		title := strings.TrimSpace(macroParam(payload, "title"))
+		if title == "" {
+			return []model.IRInline{{Kind: model.InlineCode, Text: "plantuml"}}
+		}
+		return []model.IRInline{{Kind: model.InlineCode, Text: "plantuml:" + title}}
+	case "gliffy":
+		return []model.IRInline{{Kind: model.InlineCode, Text: macroMarkerText("Gliffy diagram", payload)}}
+	default:
+		return nil
+	}
+}
+
+func (p *parser) parseMacroJira(payload macroPayload) parseFragment {
+	inline := p.parseMacroJiraInline(payload)
+	if len(inline) == 0 {
+		return parseFragment{}
+	}
+	return parseFragment{blocks: []model.IRBlock{{Kind: model.BlockParagraph, Inlines: inline}}}
+}
+
+func (p *parser) parseMacroJiraInline(payload macroPayload) []model.IRInline {
+	server := strings.TrimSpace(macroParam(payload, "server"))
+	if key := strings.TrimSpace(macroParam(payload, "key")); key != "" {
+		label := "Jira: " + key
+		if server != "" {
+			label += " (server: " + server + ")"
+		}
+		return []model.IRInline{{
+			Kind: model.InlineLink,
+			URL:  "jira://" + url.PathEscape(key),
+			Children: []model.IRInline{
+				{Kind: model.InlineText, Text: label},
+			},
+		}}
+	}
+
+	query := strings.TrimSpace(macroParam(payload, "jqlquery", "jql"))
+	if query != "" {
+		label := "Jira query"
+		if server != "" {
+			label += " (server: " + server + ")"
+		}
+		return []model.IRInline{{
+			Kind: model.InlineLink,
+			URL:  "jira://jql?query=" + url.QueryEscape(query),
+			Children: []model.IRInline{
+				{Kind: model.InlineText, Text: label},
+			},
+		}}
+	}
+
+	return []model.IRInline{{Kind: model.InlineCode, Text: macroMarkerText("Jira", payload)}}
+}
+
+func (p *parser) parseMacroPlantUML(payload macroPayload) parseFragment {
+	source := payload.PlainBody
+	if strings.TrimSpace(source) == "" {
+		source = macroRichBodyText(payload.RichBody)
+	}
+
+	blocks := make([]model.IRBlock, 0, 2)
+	if title := strings.TrimSpace(macroParam(payload, "title")); title != "" {
+		blocks = append(blocks, newParagraphTextBlock("PlantUML: "+title))
+	}
+	blocks = append(blocks, model.IRBlock{
+		Kind:     model.BlockCode,
+		Language: "plantuml",
+		Text:     source,
+	})
+	return parseFragment{blocks: blocks}
+}
+
 func parseMacroAnchorInlineMarker(payload macroPayload) string {
 	return parseMacroAnchorMarker(payload) + " "
 }
@@ -381,14 +485,43 @@ func macroParam(payload macroPayload, names ...string) string {
 	}
 
 	for _, name := range names {
-		for key, value := range payload.Params {
-			if !strings.EqualFold(strings.TrimSpace(key), name) {
-				continue
-			}
+		key := strings.ToLower(strings.TrimSpace(name))
+		value, ok := payload.Params[key]
+		if ok {
 			return strings.TrimSpace(value)
 		}
 	}
 	return ""
+}
+
+func macroMarkerText(label string, payload macroPayload) string {
+	pairs := macroParamPairsSorted(payload)
+	if len(pairs) == 0 {
+		return label
+	}
+	return label + " (" + strings.Join(pairs, ", ") + ")"
+}
+
+func macroParamPairsSorted(payload macroPayload) []string {
+	if len(payload.Params) == 0 {
+		return nil
+	}
+
+	keys := make([]string, 0, len(payload.Params))
+	for key := range payload.Params {
+		cleanKey := strings.ToLower(strings.TrimSpace(key))
+		if cleanKey == "" {
+			continue
+		}
+		keys = append(keys, cleanKey)
+	}
+	sort.Strings(keys)
+
+	pairs := make([]string, 0, len(keys))
+	for _, key := range keys {
+		pairs = append(pairs, key+"="+strings.TrimSpace(payload.Params[key]))
+	}
+	return pairs
 }
 
 func macroKindLabel(name string) string {
@@ -448,6 +581,28 @@ func firstMacroPlainBody(node *xmlquery.Node) string {
 	return body.InnerText()
 }
 
+func macroRichBodyText(node *xmlquery.Node) string {
+	if node == nil {
+		return ""
+	}
+
+	lines := make([]string, 0, 8)
+	for child := node.FirstChild; child != nil; child = child.NextSibling {
+		if child.Type != xmlquery.ElementNode && child.Type != xmlquery.TextNode {
+			continue
+		}
+		line := strings.TrimSpace(child.InnerText())
+		if line == "" {
+			continue
+		}
+		lines = append(lines, line)
+	}
+	if len(lines) > 0 {
+		return strings.Join(lines, "\n")
+	}
+	return strings.TrimSpace(node.InnerText())
+}
+
 func macroParams(node *xmlquery.Node) map[string]string {
 	if node == nil {
 		return nil
@@ -458,7 +613,7 @@ func macroParams(node *xmlquery.Node) map[string]string {
 		if child.Type != xmlquery.ElementNode || qualifiedName(child) != "ac:parameter" {
 			continue
 		}
-		name := strings.TrimSpace(selectAttrBySpace(child, "ac", "name"))
+		name := strings.ToLower(strings.TrimSpace(selectAttrBySpace(child, "ac", "name")))
 		params[name] = strings.TrimSpace(child.InnerText())
 	}
 

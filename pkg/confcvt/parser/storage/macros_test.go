@@ -467,10 +467,227 @@ func TestParseStorageSupportedPhase3MacrosNoFallbackWarning(t *testing.T) {
 	}
 }
 
+func TestParseStorageMacroPhase5Markers(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name   string
+		input  string
+		expect string
+	}{
+		{
+			name:   "toc",
+			input:  `<ac:structured-macro ac:name="toc"><ac:parameter ac:name="MinLevel">2</ac:parameter><ac:parameter ac:name="exclude">Main</ac:parameter></ac:structured-macro>`,
+			expect: "TOC (exclude=Main, minlevel=2)",
+		},
+		{
+			name:   "children",
+			input:  `<ac:structured-macro ac:name="children" />`,
+			expect: "Children",
+		},
+		{
+			name:   "gliffy",
+			input:  `<ac:structured-macro ac:name="gliffy"><ac:parameter ac:name="name">System</ac:parameter></ac:structured-macro>`,
+			expect: "Gliffy diagram (name=System)",
+		},
+	}
+
+	for _, tc := range cases {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			doc, err := ParseStorage(tc.input)
+			if err != nil {
+				t.Fatalf("ParseStorage error: %v", err)
+			}
+			if len(doc.Warnings) != 0 {
+				t.Fatalf("unexpected warnings: %#v", doc.Warnings)
+			}
+			if len(doc.Blocks) != 1 || doc.Blocks[0].Kind != model.BlockParagraph {
+				t.Fatalf("unexpected blocks: %#v", doc.Blocks)
+			}
+			if got := inlineText(doc.Blocks[0].Inlines); got != tc.expect {
+				t.Fatalf("unexpected marker text: got %q, want %q", got, tc.expect)
+			}
+		})
+	}
+}
+
+func TestParseStorageMacroJira(t *testing.T) {
+	t.Parallel()
+
+	t.Run("key", func(t *testing.T) {
+		t.Parallel()
+
+		input := `<ac:structured-macro ac:name="jira"><ac:parameter ac:name="server">JIRA | TCS Bank</ac:parameter><ac:parameter ac:name="key">API-22152</ac:parameter></ac:structured-macro>`
+		doc, err := ParseStorage(input)
+		if err != nil {
+			t.Fatalf("ParseStorage error: %v", err)
+		}
+		if len(doc.Warnings) != 0 {
+			t.Fatalf("unexpected warnings: %#v", doc.Warnings)
+		}
+		if len(doc.Blocks) != 1 || doc.Blocks[0].Kind != model.BlockParagraph {
+			t.Fatalf("unexpected blocks: %#v", doc.Blocks)
+		}
+		if len(doc.Blocks[0].Inlines) != 1 || doc.Blocks[0].Inlines[0].Kind != model.InlineLink {
+			t.Fatalf("expected jira link inline, got %#v", doc.Blocks[0].Inlines)
+		}
+
+		link := doc.Blocks[0].Inlines[0]
+		if link.URL != "jira://API-22152" {
+			t.Fatalf("unexpected jira key URL: %q", link.URL)
+		}
+		if got := inlineText(link.Children); got != "Jira: API-22152 (server: JIRA | TCS Bank)" {
+			t.Fatalf("unexpected jira key label: %q", got)
+		}
+	})
+
+	t.Run("jql", func(t *testing.T) {
+		t.Parallel()
+
+		input := `<ac:structured-macro ac:name="jira"><ac:parameter ac:name="jqlQuery">project = ABC and status = Open</ac:parameter></ac:structured-macro>`
+		doc, err := ParseStorage(input)
+		if err != nil {
+			t.Fatalf("ParseStorage error: %v", err)
+		}
+		if len(doc.Warnings) != 0 {
+			t.Fatalf("unexpected warnings: %#v", doc.Warnings)
+		}
+		if len(doc.Blocks) != 1 || len(doc.Blocks[0].Inlines) != 1 || doc.Blocks[0].Inlines[0].Kind != model.InlineLink {
+			t.Fatalf("expected jira query link inline, got %#v", doc.Blocks)
+		}
+
+		link := doc.Blocks[0].Inlines[0]
+		if link.URL != "jira://jql?query=project+%3D+ABC+and+status+%3D+Open" {
+			t.Fatalf("unexpected jira jql URL: %q", link.URL)
+		}
+		if got := inlineText(link.Children); got != "Jira query" {
+			t.Fatalf("unexpected jira jql label: %q", got)
+		}
+	})
+}
+
+func TestParseStorageMacroPlantUML(t *testing.T) {
+	t.Parallel()
+
+	t.Run("rich_body", func(t *testing.T) {
+		t.Parallel()
+
+		input := `<ac:structured-macro ac:name="plantumlrender"><ac:parameter ac:name="title">Flow</ac:parameter><ac:rich-text-body><p>@startuml</p><p>A -&gt; B</p><p>@enduml</p></ac:rich-text-body></ac:structured-macro>`
+		doc, err := ParseStorage(input)
+		if err != nil {
+			t.Fatalf("ParseStorage error: %v", err)
+		}
+		if len(doc.Warnings) != 0 {
+			t.Fatalf("unexpected warnings: %#v", doc.Warnings)
+		}
+		if len(doc.Blocks) != 2 {
+			t.Fatalf("unexpected block count: %#v", doc.Blocks)
+		}
+		if inlineText(doc.Blocks[0].Inlines) != "PlantUML: Flow" {
+			t.Fatalf("unexpected PlantUML title block: %#v", doc.Blocks[0])
+		}
+		if doc.Blocks[1].Kind != model.BlockCode || doc.Blocks[1].Language != "plantuml" {
+			t.Fatalf("expected PlantUML code block, got %#v", doc.Blocks[1])
+		}
+		if !strings.Contains(doc.Blocks[1].Text, "@startuml") || !strings.Contains(doc.Blocks[1].Text, "@enduml") {
+			t.Fatalf("expected PlantUML source markers, got %q", doc.Blocks[1].Text)
+		}
+	})
+
+	t.Run("plain_body_precedence", func(t *testing.T) {
+		t.Parallel()
+
+		input := `<ac:structured-macro ac:name="plantumlrender"><ac:plain-text-body>@startuml
+A -&gt; B
+@enduml</ac:plain-text-body><ac:rich-text-body><p>ignored</p></ac:rich-text-body></ac:structured-macro>`
+		doc, err := ParseStorage(input)
+		if err != nil {
+			t.Fatalf("ParseStorage error: %v", err)
+		}
+		if len(doc.Warnings) != 0 {
+			t.Fatalf("unexpected warnings: %#v", doc.Warnings)
+		}
+		if len(doc.Blocks) != 1 || doc.Blocks[0].Kind != model.BlockCode {
+			t.Fatalf("expected only PlantUML code block, got %#v", doc.Blocks)
+		}
+		if !strings.Contains(doc.Blocks[0].Text, "@startuml") || strings.Contains(doc.Blocks[0].Text, "ignored") {
+			t.Fatalf("unexpected PlantUML source: %q", doc.Blocks[0].Text)
+		}
+	})
+}
+
+func TestParseStorageMacroPhase5InlineRepresentations(t *testing.T) {
+	t.Parallel()
+
+	input := `<p>A <ac:structured-macro ac:name="toc" /> B <ac:structured-macro ac:name="jira"><ac:parameter ac:name="key">API-1</ac:parameter></ac:structured-macro> C <ac:structured-macro ac:name="gliffy"><ac:parameter ac:name="name">Diag</ac:parameter></ac:structured-macro> D <ac:structured-macro ac:name="plantumlrender"><ac:parameter ac:name="title">Flow</ac:parameter></ac:structured-macro></p>`
+	doc, err := ParseStorage(input)
+	if err != nil {
+		t.Fatalf("ParseStorage error: %v", err)
+	}
+	if len(doc.Warnings) != 0 {
+		t.Fatalf("unexpected warnings: %#v", doc.Warnings)
+	}
+	if len(doc.Blocks) != 1 || doc.Blocks[0].Kind != model.BlockParagraph {
+		t.Fatalf("unexpected blocks: %#v", doc.Blocks)
+	}
+
+	inlines := doc.Blocks[0].Inlines
+	foundTOC := false
+	foundJira := false
+	foundGliffy := false
+	foundPlantUML := false
+	for _, inline := range inlines {
+		switch {
+		case inline.Kind == model.InlineCode && inline.Text == "TOC":
+			foundTOC = true
+		case inline.Kind == model.InlineLink && inline.URL == "jira://API-1":
+			foundJira = true
+		case inline.Kind == model.InlineCode && inline.Text == "Gliffy diagram (name=Diag)":
+			foundGliffy = true
+		case inline.Kind == model.InlineCode && inline.Text == "plantuml:Flow":
+			foundPlantUML = true
+		}
+	}
+	if !foundTOC || !foundJira || !foundGliffy || !foundPlantUML {
+		t.Fatalf("missing expected inline phase 5 markers: %#v", inlines)
+	}
+}
+
+func TestParseStorageSupportedPhase5MacrosNoFallbackWarning(t *testing.T) {
+	t.Parallel()
+
+	input := `<ac:structured-macro ac:name="toc"><ac:parameter ac:name="style">none</ac:parameter></ac:structured-macro><ac:structured-macro ac:name="children" /><ac:structured-macro ac:name="jira"><ac:parameter ac:name="key">API-1</ac:parameter></ac:structured-macro><ac:structured-macro ac:name="plantumlrender"><ac:parameter ac:name="title">Flow</ac:parameter><ac:rich-text-body><p>@startuml</p><p>@enduml</p></ac:rich-text-body></ac:structured-macro><ac:structured-macro ac:name="gliffy"><ac:parameter ac:name="name">Diag</ac:parameter></ac:structured-macro>`
+	docA, err := ParseStorage(input)
+	if err != nil {
+		t.Fatalf("ParseStorage error: %v", err)
+	}
+	docB, err := ParseStorage(input)
+	if err != nil {
+		t.Fatalf("ParseStorage second run error: %v", err)
+	}
+	for _, warning := range docA.Warnings {
+		if warning.Code == warningUnsupportedStorageMacro {
+			t.Fatalf("unexpected unsupported warning: %#v", docA.Warnings)
+		}
+	}
+	if hasRawFallback(docA.Blocks) {
+		t.Fatalf("unexpected raw fallback in supported phase 5 macros: %#v", docA.Blocks)
+	}
+	if !reflect.DeepEqual(docA.Blocks, docB.Blocks) {
+		t.Fatalf("non-deterministic blocks across reruns: A=%#v B=%#v", docA.Blocks, docB.Blocks)
+	}
+	if !reflect.DeepEqual(docA.Warnings, docB.Warnings) {
+		t.Fatalf("non-deterministic warnings across reruns: A=%#v B=%#v", docA.Warnings, docB.Warnings)
+	}
+}
+
 func TestParseStorageUnknownMacroFallback(t *testing.T) {
 	t.Parallel()
 
-	input := `<ac:structured-macro ac:name="jira"><ac:parameter ac:name="jqlQuery">project = ABC</ac:parameter></ac:structured-macro>`
+	input := `<ac:structured-macro ac:name="mystery-widget"><ac:parameter ac:name="id">1</ac:parameter></ac:structured-macro>`
 	doc, err := ParseStorage(input)
 	if err != nil {
 		t.Fatalf("ParseStorage error: %v", err)
@@ -490,7 +707,7 @@ func TestParseStorageUnknownMacroFallback(t *testing.T) {
 func TestParseStorageInlineStructuredMacroFallback(t *testing.T) {
 	t.Parallel()
 
-	input := `<p>before <ac:structured-macro ac:name="jira"><ac:parameter ac:name="jqlQuery">project = ABC</ac:parameter></ac:structured-macro> after</p>`
+	input := `<p>before <ac:structured-macro ac:name="mystery-widget"><ac:parameter ac:name="id">1</ac:parameter></ac:structured-macro> after</p>`
 	doc, err := ParseStorage(input)
 	if err != nil {
 		t.Fatalf("ParseStorage error: %v", err)
