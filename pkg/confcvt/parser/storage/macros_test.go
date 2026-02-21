@@ -338,6 +338,117 @@ func TestParseStorageMacroAnchor(t *testing.T) {
 	})
 }
 
+func TestParseStorageMacroPhase4Containers(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name      string
+		macroName string
+		bodyText  string
+	}{
+		{name: "section", macroName: "section", bodyText: "Section body"},
+		{name: "column", macroName: "column", bodyText: "Column body"},
+		{name: "multiexcerpt", macroName: "multiexcerpt", bodyText: "Excerpt body"},
+		{name: "htmlcomment", macroName: "htmlcomment", bodyText: "Hidden body"},
+	}
+
+	for _, tc := range cases {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			input := `<ac:structured-macro ac:name="` + tc.macroName + `"><ac:rich-text-body><p>` + tc.bodyText + `</p></ac:rich-text-body></ac:structured-macro>`
+			doc, err := ParseStorage(input)
+			if err != nil {
+				t.Fatalf("ParseStorage error: %v", err)
+			}
+			if len(doc.Warnings) != 0 {
+				t.Fatalf("unexpected warnings: %#v", doc.Warnings)
+			}
+			if len(doc.Blocks) != 1 || doc.Blocks[0].Kind != model.BlockParagraph {
+				t.Fatalf("unexpected blocks: %#v", doc.Blocks)
+			}
+			if inlineText(doc.Blocks[0].Inlines) != tc.bodyText {
+				t.Fatalf("unexpected body text: %#v", doc.Blocks[0].Inlines)
+			}
+		})
+	}
+}
+
+func TestParseStorageMacroLocalTab(t *testing.T) {
+	t.Parallel()
+
+	input := `<ac:structured-macro ac:name="localtab"><ac:parameter ac:name="title">Overview</ac:parameter><ac:rich-text-body><p>Body</p></ac:rich-text-body></ac:structured-macro>`
+	doc, err := ParseStorage(input)
+	if err != nil {
+		t.Fatalf("ParseStorage error: %v", err)
+	}
+	if len(doc.Warnings) != 0 {
+		t.Fatalf("unexpected warnings: %#v", doc.Warnings)
+	}
+
+	if len(doc.Blocks) != 2 {
+		t.Fatalf("unexpected block count: %#v", doc.Blocks)
+	}
+	if inlineText(doc.Blocks[0].Inlines) != "Tab: Overview" {
+		t.Fatalf("unexpected tab title: %#v", doc.Blocks[0])
+	}
+	if inlineText(doc.Blocks[1].Inlines) != "Body" {
+		t.Fatalf("unexpected tab body: %#v", doc.Blocks[1])
+	}
+}
+
+func TestParseStorageMacroLocalTabGroup(t *testing.T) {
+	t.Parallel()
+
+	input := `<ac:structured-macro ac:name="localtabgroup"><ac:rich-text-body><ac:structured-macro ac:name="localtab"><ac:parameter ac:name="title">Overview</ac:parameter><ac:rich-text-body><p>Body</p></ac:rich-text-body></ac:structured-macro></ac:rich-text-body></ac:structured-macro>`
+	doc, err := ParseStorage(input)
+	if err != nil {
+		t.Fatalf("ParseStorage error: %v", err)
+	}
+	if len(doc.Warnings) != 0 {
+		t.Fatalf("unexpected warnings: %#v", doc.Warnings)
+	}
+	if len(doc.Blocks) != 2 {
+		t.Fatalf("unexpected block count: %#v", doc.Blocks)
+	}
+	if inlineText(doc.Blocks[0].Inlines) != "Tab: Overview" {
+		t.Fatalf("unexpected tab title block: %#v", doc.Blocks[0])
+	}
+	if inlineText(doc.Blocks[1].Inlines) != "Body" {
+		t.Fatalf("unexpected tab body block: %#v", doc.Blocks[1])
+	}
+}
+
+func TestParseStorageSupportedPhase4MacrosNoFallbackWarning(t *testing.T) {
+	t.Parallel()
+
+	input := `<ac:structured-macro ac:name="section"><ac:rich-text-body><p>s</p></ac:rich-text-body></ac:structured-macro><ac:structured-macro ac:name="column"><ac:rich-text-body><p>c</p></ac:rich-text-body></ac:structured-macro><ac:structured-macro ac:name="localtabgroup"><ac:rich-text-body><ac:structured-macro ac:name="localtab"><ac:parameter ac:name="title">t</ac:parameter><ac:rich-text-body><p>lt</p></ac:rich-text-body></ac:structured-macro></ac:rich-text-body></ac:structured-macro><ac:structured-macro ac:name="multiexcerpt"><ac:parameter ac:name="MultiExcerptName">m</ac:parameter><ac:rich-text-body><p>mx</p></ac:rich-text-body></ac:structured-macro><ac:structured-macro ac:name="htmlcomment"><ac:rich-text-body><p>hc</p></ac:rich-text-body></ac:structured-macro>`
+	docA, err := ParseStorage(input)
+	if err != nil {
+		t.Fatalf("ParseStorage error: %v", err)
+	}
+	docB, err := ParseStorage(input)
+	if err != nil {
+		t.Fatalf("ParseStorage second run error: %v", err)
+	}
+
+	for _, warning := range docA.Warnings {
+		if warning.Code == warningUnsupportedStorageMacro {
+			t.Fatalf("unexpected unsupported warning: %#v", docA.Warnings)
+		}
+	}
+	if hasRawFallback(docA.Blocks) {
+		t.Fatalf("unexpected raw fallback in supported phase 4 macros: %#v", docA.Blocks)
+	}
+	if !reflect.DeepEqual(docA.Blocks, docB.Blocks) {
+		t.Fatalf("non-deterministic blocks across reruns: A=%#v B=%#v", docA.Blocks, docB.Blocks)
+	}
+	if !reflect.DeepEqual(docA.Warnings, docB.Warnings) {
+		t.Fatalf("non-deterministic warnings across reruns: A=%#v B=%#v", docA.Warnings, docB.Warnings)
+	}
+}
+
 func TestParseStorageSupportedPhase3MacrosNoFallbackWarning(t *testing.T) {
 	t.Parallel()
 

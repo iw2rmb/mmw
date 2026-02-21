@@ -82,7 +82,7 @@ Legend: [ ] todo, [x] done.
   - Tests: Expand/details/anchor parser tests — no raw XML tags and deterministic anchor marker normalization
 
 ## Phase 4: Container/Layout Macros
-- [ ] Implement layout-style macro flattening — parse body content while preserving deterministic order
+- [x] Implement layout-style macro flattening — parse body content while preserving deterministic order
   - Repository: `github.com/iw2rmb/mmw`
   - Component: `pkg/confcvt/parser/storage/macros.go`, `pkg/confcvt/parser/storage/parser.go`
   - Scope: Handle `section`, `column`, `localtabgroup`, `localtab`, `multiexcerpt`, `htmlcomment`; flatten wrappers and parse nested rich bodies as block streams

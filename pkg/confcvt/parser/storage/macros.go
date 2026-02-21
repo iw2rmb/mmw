@@ -182,6 +182,10 @@ func (p *parser) parseStructuredMacro(node *xmlquery.Node) parseFragment {
 		return p.parseMacroDisclosure(payload)
 	case "anchor":
 		return p.parseMacroAnchor(payload)
+	case "section", "column", "localtabgroup", "multiexcerpt", "htmlcomment":
+		return p.parseMacroContainer(payload)
+	case "localtab":
+		return p.parseMacroLocalTab(payload)
 	default:
 		return parseFragment{blocks: []model.IRBlock{p.unsupportedStructuredMacroBlock(node)}}
 	}
@@ -201,6 +205,10 @@ func (p *parser) parseInlineStructuredMacro(node *xmlquery.Node) []model.IRInlin
 		return p.parseMacroDisclosureInline(payload)
 	case "anchor":
 		return []model.IRInline{{Kind: model.InlineText, Text: parseMacroAnchorInlineMarker(payload)}}
+	case "section", "column", "localtabgroup", "multiexcerpt", "htmlcomment":
+		return p.parseMacroContainerInline(payload)
+	case "localtab":
+		return p.parseMacroLocalTabInline(payload)
 	default:
 		return []model.IRInline{p.unsupportedStructuredMacroInline(node)}
 	}
@@ -292,6 +300,32 @@ func (p *parser) parseMacroDisclosureInline(payload macroPayload) []model.IRInli
 
 func (p *parser) parseMacroAnchor(payload macroPayload) parseFragment {
 	return parseFragment{blocks: []model.IRBlock{newParagraphTextBlock(parseMacroAnchorMarker(payload))}}
+}
+
+func (p *parser) parseMacroContainer(payload macroPayload) parseFragment {
+	return parseFragment{blocks: p.parseMacroBodyBlocks(payload)}
+}
+
+func (p *parser) parseMacroContainerInline(payload macroPayload) []model.IRInline {
+	return p.parseMacroBodyInlines(payload)
+}
+
+func (p *parser) parseMacroLocalTab(payload macroPayload) parseFragment {
+	blocks := make([]model.IRBlock, 0, 1)
+	if title := strings.TrimSpace(macroParam(payload, "title")); title != "" {
+		blocks = append(blocks, newParagraphTextBlock("Tab: "+title))
+	}
+	blocks = append(blocks, p.parseMacroBodyBlocks(payload)...)
+	return parseFragment{blocks: blocks}
+}
+
+func (p *parser) parseMacroLocalTabInline(payload macroPayload) []model.IRInline {
+	title := strings.TrimSpace(macroParam(payload, "title"))
+	prefix := "Tab"
+	if title == "" {
+		return prefixBodyInlines(prefix, p.parseMacroBodyInlines(payload))
+	}
+	return prefixBodyInlines(prefix+": "+title, p.parseMacroBodyInlines(payload))
 }
 
 func parseMacroAnchorInlineMarker(payload macroPayload) string {
