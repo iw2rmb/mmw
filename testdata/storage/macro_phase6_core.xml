@@ -1,0 +1,8 @@
+<ac:structured-macro ac:name="code"><ac:parameter ac:name="language">json</ac:parameter><ac:parameter ac:name="title">Payload</ac:parameter><ac:plain-text-body>{"a":1}</ac:plain-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="info"><ac:parameter ac:name="title">Read me</ac:parameter><ac:rich-text-body><p>Info body <a href="https://example.com/info">info link</a></p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="note"><ac:rich-text-body><p>Note body</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="warning"><ac:rich-text-body><p>Warn body</p></ac:rich-text-body></ac:structured-macro>
+<p>Status: <ac:structured-macro ac:name="status"><ac:parameter ac:name="title">UP</ac:parameter><ac:parameter ac:name="colour">Green</ac:parameter></ac:structured-macro></p>
+<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">More</ac:parameter><ac:rich-text-body><ul><li>A</li><li>B</li></ul></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="details"><ac:parameter ac:name="title">Spec</ac:parameter><ac:parameter ac:name="id">Id One</ac:parameter><ac:rich-text-body><p>Detail body</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">Anchor 1</ac:parameter></ac:structured-macro>

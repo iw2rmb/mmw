@@ -106,10 +106,10 @@ Legend: [ ] todo, [x] done.
   - Tests: Dedicated fixtures for each macro type — deterministic rendering and zero `unsupported_storage_macro` warnings
 
 ## Phase 6: Parity, Regressions, and Documentation Sync
-- [ ] Build macro fixture corpus and golden snapshots — lock behavior before broad corpus rollout
+- [x] Build macro fixture corpus and golden snapshots — lock behavior before broad corpus rollout
   - Repository: `github.com/iw2rmb/mmw`
-  - Component: `testdata/storage`, `testdata/golden`, `pkg/confcvt/parser/storage/*_test.go`, `pkg/confcvt/fixtures_test.go`
-  - Scope: Add scenario fixtures per macro group and mixed real-world pages; assert no `ac:rich-text-body`/`ac:structured-macro` leakage for supported macro names
+  - Component: `testdata/storage`, `testdata/golden`, `pkg/confcvt/fixtures_test.go`
+  - Scope: Add scenario fixtures per macro group and mixed real-world pages; assert no `ac:rich-text-body`/`ac:structured-macro` leakage for supported macro names and no `unsupported_storage_macro` warnings in supported macro fixtures
   - Snippets:
     ```sh
     go test ./pkg/confcvt/parser/storage -count=1
@@ -117,18 +117,19 @@ Legend: [ ] todo, [x] done.
     ```
   - Tests: Golden parity + deterministic rerun checks — same output on repeated runs, no unexpected warnings
 
-- [ ] Validate against `testdocs` corpus via batch runner — prove migration on realistic pages
+- [x] Validate against `testdocs` corpus via batch runner — prove migration on realistic pages
   - Repository: `github.com/iw2rmb/mmw`
-  - Component: `testdocs/run_mmw.sh`, `testdocs/.tools/mmw_batch/main.go`
+  - Component: `testdocs/run_mmw.sh`, `testdocs/.tools/mmw_batch/main.go`, `testdocs/.tools/mmw_batch/main_test.go`
   - Scope: Run full corpus and verify supported macros no longer emit raw wrappers; keep unsupported macros explicit and warning-tagged
   - Snippets:
     ```sh
-    ./testdocs/run_mmw.sh
-    rg -n "ac:rich-text-body|ac:structured-macro" testdocs/out -S
+    OUT_DIR="$(mktemp -d)"
+    MMW_OUT_DIR="${OUT_DIR}" ./testdocs/run_mmw.sh
+    rg -n "ac:rich-text-body|ac:structured-macro|ac:parameter|ac:plain-text-body" "${OUT_DIR}" -S
     ```
-  - Tests: Corpus validation report with zero wrapper leaks for supported macro list
+  - Tests: Automated corpus validation test verifies successful conversion across all `testdocs` pages, deterministic reruns, and zero wrapper leaks for supported macro list
 
-- [ ] Update state documentation after implementation phases complete — keep design/roadmap/docs aligned
+- [x] Update state documentation after implementation phases complete — keep design/roadmap/docs aligned
   - Repository: `github.com/iw2rmb/mmw`
   - Component: `docs/xml.md`, `design/macro.md`, `roadmap/macro.md`
   - Scope: Mark completed phases, record final supported macro contracts, document residual fallback policy

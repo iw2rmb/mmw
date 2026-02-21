@@ -117,6 +117,15 @@ Implemented packages and files:
 - CI quality gate now runs:
   - `go test ./... -count=1`
   - `git diff --exit-code`
+- Storage macro phase fixture corpus added:
+  - `macro_phase6_core`
+  - `macro_phase6_layout`
+  - `macro_phase6_integration`
+  - `macro_phase6_mixed`
+- Macro fixture quality gates now verify:
+  - storage-only golden parity and deterministic reruns
+  - zero markdown leakage of wrapper tags (`ac:structured-macro`, `ac:rich-text-body`, `ac:parameter`, `ac:plain-text-body`)
+  - zero `unsupported_storage_macro` warnings for supported macro fixtures
 
 ## Testdocs Runner
 
@@ -127,6 +136,8 @@ Implemented packages and files:
   - Processes all `testdocs/<page_id>/` folders with `content.json` + `body.storage.xml`, or only provided page IDs.
   - Uses `confcvt.Convert` with `storage` format and writes outputs to `testdocs/out/*.md` (or `MMW_OUT_DIR`).
   - Applies body-source fallbacks (`body.storage.xml`, `content.json` storage/export values) and tolerant normalization for malformed entities/markup in real exports.
+- Automated test coverage:
+  - `testdocs/.tools/mmw_batch/main_test.go` validates full corpus conversion into temp output, deterministic reruns, and no wrapper leakage in generated markdown.
 
 ## Macro Coverage Plan Status
 
@@ -147,3 +158,7 @@ Implemented packages and files:
 - `roadmap/macro.md` Phase 5 is implemented:
   - structured macro handlers added for `toc`, `children`, `jira`, `plantumlrender`, and `gliffy`
   - supported Phase 5 macros no longer emit `unsupported_storage_macro` warnings or raw structured-macro fallback wrappers
+- `roadmap/macro.md` Phase 6 is implemented:
+  - macro-focused storage fixture corpus and goldens added for core, container/layout, integration, and mixed page scenarios
+  - fixture tests enforce deterministic markdown, zero wrapper leakage, and zero `unsupported_storage_macro` warnings for supported macros
+  - batch runner corpus validation is automated with deterministic and wrapper-leak checks across all `testdocs` pages

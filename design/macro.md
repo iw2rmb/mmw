@@ -91,3 +91,21 @@ Required `ri:*` resource support when present in supported macro bodies:
 - No output markdown from supported macros includes raw wrapper tags such as `ac:structured-macro`, `ac:rich-text-body`, `ac:parameter`, `ac:plain-text-body`.
 - For every macro name listed in this document, parser output is deterministic and covered by parser tests.
 - Unsupported macros outside this list may continue to use explicit raw fallback with warning entries.
+
+## Verification Coverage
+
+- Storage fixture corpus for macro contracts is defined in:
+  - `testdata/storage/macro_phase6_core.xml`
+  - `testdata/storage/macro_phase6_layout.xml`
+  - `testdata/storage/macro_phase6_integration.xml`
+  - `testdata/storage/macro_phase6_mixed.xml`
+- Golden markdown snapshots for these fixtures are defined in:
+  - `testdata/golden/macro_phase6_core.md`
+  - `testdata/golden/macro_phase6_layout.md`
+  - `testdata/golden/macro_phase6_integration.md`
+  - `testdata/golden/macro_phase6_mixed.md`
+- Automated checks:
+  - `pkg/confcvt/fixtures_test.go` validates deterministic reruns, storage/golden parity, no wrapper leakage strings, and no `unsupported_storage_macro` warnings for supported macro fixtures.
+  - `testdocs/.tools/mmw_batch/main_test.go` validates full `testdocs` corpus conversion, deterministic reruns, and no wrapper leakage in generated markdown outputs.
+- Manual command for corpus run:
+  - `MMW_OUT_DIR="$(mktemp -d)" ./testdocs/run_mmw.sh`

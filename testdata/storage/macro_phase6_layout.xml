@@ -1,0 +1,4 @@
+<ac:structured-macro ac:name="section"><ac:rich-text-body><p>Section body</p><ac:structured-macro ac:name="column"><ac:rich-text-body><p>Column body</p></ac:rich-text-body></ac:structured-macro></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="localtabgroup"><ac:rich-text-body><ac:structured-macro ac:name="localtab"><ac:parameter ac:name="title">Overview</ac:parameter><ac:rich-text-body><p>Tab body</p></ac:rich-text-body></ac:structured-macro></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="multiexcerpt"><ac:parameter ac:name="MultiExcerptName">excerpt</ac:parameter><ac:rich-text-body><p>Excerpt body</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="htmlcomment"><ac:rich-text-body><p>Visible text</p></ac:rich-text-body></ac:structured-macro>
