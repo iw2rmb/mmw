@@ -17,6 +17,6 @@
 
 ### Roadmap
 
-- When creating file in `roadmap/`, follow `github.com/iw2rmb/mmw` template.
+- When creating file in `roadmap/`, follow `/Users/vk/@iw2rmb/auto/ROADMAP.md` template.
 - Verify every implementation step for sanity by inspecting corresponding codebase and docs.
 - Provide plain and clear instructions, code snippets/references, doc references where applicable.
