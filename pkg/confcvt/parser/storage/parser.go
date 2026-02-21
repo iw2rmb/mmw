@@ -144,12 +144,16 @@ func (p *parser) parseNodeInBlockContext(node *xmlquery.Node) parseFragment {
 		return parseFragment{blocks: []model.IRBlock{p.parseACTaskList(node)}}
 	case "ac:layout":
 		return parseFragment{blocks: p.parseACLayout(node)}
+	case "ac:rich-text-body", "ac:plain-text-body", "ac:parameter":
+		return parseFragment{blocks: p.parseBlockChildren(node)}
 	case "ac:placeholder":
 		inlines := p.parseInlineChildren(node)
 		if len(inlines) == 0 {
 			return parseFragment{}
 		}
 		return parseFragment{blocks: []model.IRBlock{{Kind: model.BlockParagraph, Inlines: inlines}}}
+	case "ac:inline-comment-marker":
+		return parseFragment{inlines: p.parseInlineChildren(node)}
 	case "ac:image":
 		return parseFragment{blocks: []model.IRBlock{p.parseACImageBlock(node)}}
 	case "ac:link":
@@ -455,6 +459,8 @@ func (p *parser) parseInlineNode(node *xmlquery.Node) []model.IRInline {
 		return []model.IRInline{{Kind: model.InlineText, Text: ":" + name + ":"}}
 	case "ac:placeholder":
 		return p.parseInlineChildren(node)
+	case "ac:inline-comment-marker", "ac:rich-text-body", "ac:plain-text-body", "ac:parameter":
+		return p.parseInlineChildren(node)
 	case "ac:structured-macro", "ac:macro":
 		return p.parseInlineStructuredMacro(node)
 	}
@@ -487,7 +493,7 @@ func qualifiedName(node *xmlquery.Node) string {
 
 func isInlineTag(node *xmlquery.Node) bool {
 	switch qualifiedName(node) {
-	case "a", "img", "strong", "b", "em", "i", "code", "tt", "span", "u", "sub", "sup", "small", "big", "br", "s", "del", "ac:link", "ac:image", "ac:emoticon", "ac:placeholder":
+	case "a", "img", "strong", "b", "em", "i", "code", "tt", "span", "u", "sub", "sup", "small", "big", "br", "s", "del", "ac:link", "ac:image", "ac:emoticon", "ac:placeholder", "ac:inline-comment-marker":
 		return true
 	default:
 		return false

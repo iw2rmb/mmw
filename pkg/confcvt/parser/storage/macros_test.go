@@ -70,6 +70,93 @@ func TestParseStorageLinkAndImageMacros(t *testing.T) {
 	}
 }
 
+func TestParseStorageLinkMacroWithUserResource(t *testing.T) {
+	t.Parallel()
+
+	input := `<p><ac:link><ri:user ri:userkey="8a5483908f97aa33018fadb34c9b0143"/></ac:link></p>`
+	doc, err := ParseStorage(input)
+	if err != nil {
+		t.Fatalf("ParseStorage error: %v", err)
+	}
+
+	if len(doc.Blocks) != 1 || doc.Blocks[0].Kind != model.BlockParagraph {
+		t.Fatalf("unexpected blocks: %#v", doc.Blocks)
+	}
+	if len(doc.Warnings) != 0 {
+		t.Fatalf("unexpected warnings: %#v", doc.Warnings)
+	}
+	if len(doc.Blocks[0].Inlines) != 1 || doc.Blocks[0].Inlines[0].Kind != model.InlineLink {
+		t.Fatalf("expected user link inline, got %#v", doc.Blocks[0].Inlines)
+	}
+
+	link := doc.Blocks[0].Inlines[0]
+	if link.URL != "user://8a5483908f97aa33018fadb34c9b0143" {
+		t.Fatalf("unexpected user link target: %q", link.URL)
+	}
+	if len(link.Children) != 1 || link.Children[0].Kind != model.InlineText || link.Children[0].Text != "8a5483908f97aa33018fadb34c9b0143" {
+		t.Fatalf("unexpected user link body: %#v", link.Children)
+	}
+}
+
+func TestParseStorageInlineCommentMarkerUnwrap(t *testing.T) {
+	t.Parallel()
+
+	input := `<p>Hello <ac:inline-comment-marker ac:ref="r1"><strong>world</strong></ac:inline-comment-marker>!</p>`
+	doc, err := ParseStorage(input)
+	if err != nil {
+		t.Fatalf("ParseStorage error: %v", err)
+	}
+
+	if len(doc.Blocks) != 1 || doc.Blocks[0].Kind != model.BlockParagraph {
+		t.Fatalf("unexpected blocks: %#v", doc.Blocks)
+	}
+	if len(doc.Warnings) != 0 {
+		t.Fatalf("unexpected warnings: %#v", doc.Warnings)
+	}
+
+	inlines := doc.Blocks[0].Inlines
+	if len(inlines) != 3 {
+		t.Fatalf("unexpected inline count: got %d, want 3 (%#v)", len(inlines), inlines)
+	}
+	if inlines[0].Kind != model.InlineText || inlines[0].Text != "Hello " {
+		t.Fatalf("unexpected first inline: %#v", inlines[0])
+	}
+	if inlines[1].Kind != model.InlineStrong || len(inlines[1].Children) != 1 || inlines[1].Children[0].Text != "world" {
+		t.Fatalf("unexpected marker inline body: %#v", inlines[1])
+	}
+	if inlines[2].Kind != model.InlineText || inlines[2].Text != "!" {
+		t.Fatalf("unexpected trailing inline: %#v", inlines[2])
+	}
+}
+
+func TestParseStorageNestedACWrappersAreUnwrapped(t *testing.T) {
+	t.Parallel()
+
+	input := `<ac:rich-text-body><p>Rich body text</p></ac:rich-text-body><ac:plain-text-body>plain body text</ac:plain-text-body><ac:parameter ac:name="title">Title value</ac:parameter>`
+	doc, err := ParseStorage(input)
+	if err != nil {
+		t.Fatalf("ParseStorage error: %v", err)
+	}
+
+	if len(doc.Blocks) != 3 {
+		t.Fatalf("unexpected block count: got %d, want 3 (%#v)", len(doc.Blocks), doc.Blocks)
+	}
+	for _, block := range doc.Blocks {
+		if block.Kind == model.BlockRawHTML {
+			t.Fatalf("unexpected raw fallback block: %#v", block)
+		}
+	}
+	if doc.Blocks[0].Kind != model.BlockParagraph || doc.Blocks[0].Inlines[0].Text != "Rich body text" {
+		t.Fatalf("unexpected rich body block: %#v", doc.Blocks[0])
+	}
+	if doc.Blocks[1].Kind != model.BlockParagraph || doc.Blocks[1].Inlines[0].Text != "plain body text" {
+		t.Fatalf("unexpected plain body block: %#v", doc.Blocks[1])
+	}
+	if doc.Blocks[2].Kind != model.BlockParagraph || doc.Blocks[2].Inlines[0].Text != "Title value" {
+		t.Fatalf("unexpected parameter block: %#v", doc.Blocks[2])
+	}
+}
+
 func TestParseStorageLayoutFlattensCells(t *testing.T) {
 	t.Parallel()
 

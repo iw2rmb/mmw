@@ -83,6 +83,18 @@ func resolveResourceTarget(node *xmlquery.Node) (string, string) {
 			label = "page"
 		}
 		return target, label
+	case "ri:user":
+		key := strings.TrimSpace(selectAttrBySpace(node, "ri", "userkey"))
+		if key == "" {
+			key = strings.TrimSpace(selectAttrBySpace(node, "ri", "account-id"))
+		}
+		if key == "" {
+			key = strings.TrimSpace(selectAttrBySpace(node, "ri", "username"))
+		}
+		if key == "" {
+			return "user://", "user"
+		}
+		return "user://" + url.PathEscape(key), key
 	default:
 		return "", ""
 	}

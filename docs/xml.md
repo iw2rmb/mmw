@@ -68,7 +68,8 @@ Implemented packages and files:
 - Internal ADF parser `parser/adf.ParseADF(input)` is implemented and returns shared IR with warnings.
 - Storage macros/resources support includes:
   - `ac:task-list`, `ac:link`, `ac:image`, `ac:layout`, `ac:placeholder`
-  - `ri:url`, `ri:attachment`, `ri:page`
+  - unwrap handling for nested `ac:rich-text-body`, `ac:plain-text-body`, `ac:parameter`, `ac:inline-comment-marker`
+  - `ri:url`, `ri:attachment`, `ri:page`, `ri:user`
   - unsupported `ac:*` macros fallback to `BlockRawHTML` with warnings
   - `ac:structured-macro` wrappers such as `ac:rich-text-body` are still emitted for unsupported macro names via raw fallback
 - ADF parser supports:
@@ -122,4 +123,7 @@ Implemented packages and files:
 - `roadmap/macro.md` Phase 1 is implemented:
   - structured macro parsing now uses explicit dispatcher entrypoints with normalized payload extraction (`ac:name`, `ac:parameter`, `ac:rich-text-body`, `ac:plain-text-body`)
   - `unsupported_storage_macro` warnings are emitted through isolated unsupported structured macro fallback paths
+- `roadmap/macro.md` Phase 2 is implemented:
+  - nested wrappers `ac:rich-text-body`, `ac:plain-text-body`, `ac:parameter`, and `ac:inline-comment-marker` are unwrapped and parsed as normal content
+  - `ri:user` targets are resolved deterministically (`user://...`) for `ac:link` parsing
 - Broader semantic handling of named structured macros (for example `code`, `info`, `expand`) remains planned work in later roadmap phases.

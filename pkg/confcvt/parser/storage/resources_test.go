@@ -46,6 +46,41 @@ func TestResolveResourceTargetPage(t *testing.T) {
 	}
 }
 
+func TestResolveResourceTargetUserKey(t *testing.T) {
+	t.Parallel()
+
+	node := mustFindResourceNode(t, `<ri:user ri:userkey="8a5483908f97aa33018fadb34c9b0143"/>`, "ri:user")
+	target, label := resolveResourceTarget(node)
+	if target != "user://8a5483908f97aa33018fadb34c9b0143" {
+		t.Fatalf("unexpected user target: %q", target)
+	}
+	if label != "8a5483908f97aa33018fadb34c9b0143" {
+		t.Fatalf("unexpected user label: %q", label)
+	}
+}
+
+func TestResolveResourceTargetUserFallbackAttrs(t *testing.T) {
+	t.Parallel()
+
+	nodeAccountID := mustFindResourceNode(t, `<ri:user ri:account-id="acc id"/>`, "ri:user")
+	target, label := resolveResourceTarget(nodeAccountID)
+	if target != "user://acc%20id" {
+		t.Fatalf("unexpected account-id target: %q", target)
+	}
+	if label != "acc id" {
+		t.Fatalf("unexpected account-id label: %q", label)
+	}
+
+	nodeUsername := mustFindResourceNode(t, `<ri:user ri:username="john.doe"/>`, "ri:user")
+	target, label = resolveResourceTarget(nodeUsername)
+	if target != "user://john.doe" {
+		t.Fatalf("unexpected username target: %q", target)
+	}
+	if label != "john.doe" {
+		t.Fatalf("unexpected username label: %q", label)
+	}
+}
+
 func mustFindResourceNode(t *testing.T, snippet, wantName string) *xmlquery.Node {
 	t.Helper()
 

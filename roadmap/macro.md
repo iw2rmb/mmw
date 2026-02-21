@@ -36,7 +36,7 @@ Legend: [ ] todo, [x] done.
   - Tests: Warning-count assertions on macro fixtures — supported macros emit zero unsupported warnings
 
 ## Phase 2: Nested `ac:*` and `ri:*` Primitives
-- [ ] Implement mandatory unwrap behavior for nested macro body elements — prevent wrapper leakage into markdown
+- [x] Implement mandatory unwrap behavior for nested macro body elements — prevent wrapper leakage into markdown
   - Repository: `github.com/iw2rmb/mmw`
   - Component: `pkg/confcvt/parser/storage/macros.go`, `pkg/confcvt/parser/storage/parser.go`
   - Scope: Add shared helpers for `ac:rich-text-body`, `ac:plain-text-body`, `ac:parameter`, `ac:inline-comment-marker`; parse body content recursively as normal blocks/inlines
@@ -47,7 +47,7 @@ Legend: [ ] todo, [x] done.
     ```
   - Tests: Cases where body includes nested links/lists/tables/macros — resulting markdown contains no `ac:*` wrappers for supported macros
 
-- [ ] Extend resource handling for macro body links with `ri:user` — avoid raw fallback on user mentions
+- [x] Extend resource handling for macro body links with `ri:user` — avoid raw fallback on user mentions
   - Repository: `github.com/iw2rmb/mmw`
   - Component: `pkg/confcvt/parser/storage/resources.go`, `pkg/confcvt/parser/storage/macros_test.go`
   - Scope: Add deterministic target/label mapping for `ri:user` in `resolveResourceTarget`; ensure `ac:link` with `ri:user` does not fallback to raw XML
