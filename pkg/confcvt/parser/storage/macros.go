@@ -172,6 +172,16 @@ func (p *parser) parseStructuredMacro(node *xmlquery.Node) parseFragment {
 	payload := extractMacroPayload(node)
 
 	switch payload.Name {
+	case "code":
+		return p.parseMacroCode(payload)
+	case "info", "note", "warning":
+		return p.parseMacroCallout(payload)
+	case "status":
+		return parseFragment{inlines: []model.IRInline{parseMacroStatusInline(payload)}}
+	case "expand", "details":
+		return p.parseMacroDisclosure(payload)
+	case "anchor":
+		return p.parseMacroAnchor(payload)
 	default:
 		return parseFragment{blocks: []model.IRBlock{p.unsupportedStructuredMacroBlock(node)}}
 	}
@@ -181,8 +191,205 @@ func (p *parser) parseInlineStructuredMacro(node *xmlquery.Node) []model.IRInlin
 	payload := extractMacroPayload(node)
 
 	switch payload.Name {
+	case "code":
+		return parseMacroCodeInline(payload)
+	case "info", "note", "warning":
+		return p.parseMacroCalloutInline(payload)
+	case "status":
+		return []model.IRInline{parseMacroStatusInline(payload)}
+	case "expand", "details":
+		return p.parseMacroDisclosureInline(payload)
+	case "anchor":
+		return []model.IRInline{{Kind: model.InlineText, Text: parseMacroAnchorInlineMarker(payload)}}
 	default:
 		return []model.IRInline{p.unsupportedStructuredMacroInline(node)}
+	}
+}
+
+func (p *parser) parseMacroCode(payload macroPayload) parseFragment {
+	text := payload.PlainBody
+	if strings.TrimSpace(text) == "" && payload.RichBody != nil {
+		text = payload.RichBody.InnerText()
+	}
+
+	code := model.IRBlock{
+		Kind:     model.BlockCode,
+		Language: macroParam(payload, "language"),
+		Text:     text,
+	}
+
+	title := macroParam(payload, "title")
+	if title == "" {
+		return parseFragment{blocks: []model.IRBlock{code}}
+	}
+
+	return parseFragment{
+		blocks: []model.IRBlock{
+			newParagraphTextBlock("Code: " + title),
+			code,
+		},
+	}
+}
+
+func parseMacroCodeInline(payload macroPayload) []model.IRInline {
+	text := strings.Join(strings.Fields(payload.PlainBody), " ")
+	if text == "" {
+		text = "code"
+	}
+
+	if title := macroParam(payload, "title"); title != "" {
+		text = title + ": " + text
+	}
+
+	return []model.IRInline{{Kind: model.InlineCode, Text: text}}
+}
+
+func (p *parser) parseMacroCallout(payload macroPayload) parseFragment {
+	label := macroKindLabel(payload.Name)
+	if title := macroParam(payload, "title"); title != "" {
+		label += ": " + title
+	}
+
+	children := []model.IRBlock{newParagraphTextBlock(label)}
+	children = append(children, p.parseMacroBodyBlocks(payload)...)
+	return parseFragment{blocks: []model.IRBlock{{Kind: model.BlockQuote, Children: children}}}
+}
+
+func (p *parser) parseMacroCalloutInline(payload macroPayload) []model.IRInline {
+	prefix := macroKindLabel(payload.Name)
+	if title := macroParam(payload, "title"); title != "" {
+		prefix += ": " + title
+	}
+	return prefixBodyInlines(prefix, p.parseMacroBodyInlines(payload))
+}
+
+func (p *parser) parseMacroDisclosure(payload macroPayload) parseFragment {
+	label := macroKindLabel(payload.Name)
+	title := macroParam(payload, "title")
+	if title == "" {
+		title = label
+	}
+	header := label + ": " + title
+	if payload.Name == "details" {
+		if id := formatAnchorFragment(macroParam(payload, "id")); id != "" {
+			header += " (id: " + id + ")"
+		}
+	}
+
+	blocks := []model.IRBlock{newParagraphTextBlock(header)}
+	blocks = append(blocks, p.parseMacroBodyBlocks(payload)...)
+	return parseFragment{blocks: blocks}
+}
+
+func (p *parser) parseMacroDisclosureInline(payload macroPayload) []model.IRInline {
+	label := macroKindLabel(payload.Name)
+	title := macroParam(payload, "title")
+	if title == "" {
+		title = label
+	}
+	return prefixBodyInlines(label+": "+title, p.parseMacroBodyInlines(payload))
+}
+
+func (p *parser) parseMacroAnchor(payload macroPayload) parseFragment {
+	return parseFragment{blocks: []model.IRBlock{newParagraphTextBlock(parseMacroAnchorMarker(payload))}}
+}
+
+func parseMacroAnchorInlineMarker(payload macroPayload) string {
+	return parseMacroAnchorMarker(payload) + " "
+}
+
+func parseMacroAnchorMarker(payload macroPayload) string {
+	anchor := formatAnchorFragment(macroParam(payload, "anchor", "id", "", "title"))
+	if anchor == "" {
+		anchor = "anchor"
+	}
+	return "{#" + anchor + "}"
+}
+
+func parseMacroStatusInline(payload macroPayload) model.IRInline {
+	title := macroParam(payload, "title")
+	if title == "" {
+		title = "status"
+	}
+
+	token := "status:" + title
+	if colour := macroParam(payload, "colour", "color"); colour != "" {
+		token += " [" + colour + "]"
+	}
+	return model.IRInline{Kind: model.InlineCode, Text: token}
+}
+
+func (p *parser) parseMacroBodyBlocks(payload macroPayload) []model.IRBlock {
+	if payload.RichBody != nil {
+		return p.parseBlockChildren(payload.RichBody)
+	}
+	text := strings.TrimSpace(payload.PlainBody)
+	if text == "" {
+		return nil
+	}
+	return []model.IRBlock{newParagraphTextBlock(text)}
+}
+
+func (p *parser) parseMacroBodyInlines(payload macroPayload) []model.IRInline {
+	if payload.RichBody != nil {
+		return p.parseInlineChildren(payload.RichBody)
+	}
+	text := strings.TrimSpace(payload.PlainBody)
+	if text == "" {
+		return nil
+	}
+	return []model.IRInline{{Kind: model.InlineText, Text: text}}
+}
+
+func macroParam(payload macroPayload, names ...string) string {
+	if len(payload.Params) == 0 || len(names) == 0 {
+		return ""
+	}
+
+	for _, name := range names {
+		for key, value := range payload.Params {
+			if !strings.EqualFold(strings.TrimSpace(key), name) {
+				continue
+			}
+			return strings.TrimSpace(value)
+		}
+	}
+	return ""
+}
+
+func macroKindLabel(name string) string {
+	switch strings.ToLower(strings.TrimSpace(name)) {
+	case "info":
+		return "Info"
+	case "note":
+		return "Note"
+	case "warning":
+		return "Warning"
+	case "expand":
+		return "Expand"
+	case "details":
+		return "Details"
+	default:
+		return "Macro"
+	}
+}
+
+func prefixBodyInlines(prefix string, body []model.IRInline) []model.IRInline {
+	if len(body) == 0 {
+		return []model.IRInline{{Kind: model.InlineText, Text: prefix}}
+	}
+	out := make([]model.IRInline, 0, len(body)+1)
+	out = append(out, model.IRInline{Kind: model.InlineText, Text: prefix + " "})
+	out = append(out, body...)
+	return out
+}
+
+func newParagraphTextBlock(text string) model.IRBlock {
+	return model.IRBlock{
+		Kind: model.BlockParagraph,
+		Inlines: []model.IRInline{
+			{Kind: model.InlineText, Text: text},
+		},
 	}
 }
 
@@ -218,9 +425,6 @@ func macroParams(node *xmlquery.Node) map[string]string {
 			continue
 		}
 		name := strings.TrimSpace(selectAttrBySpace(child, "ac", "name"))
-		if name == "" {
-			continue
-		}
 		params[name] = strings.TrimSpace(child.InnerText())
 	}
 

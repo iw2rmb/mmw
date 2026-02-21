@@ -174,6 +174,188 @@ func TestParseStorageLayoutFlattensCells(t *testing.T) {
 	}
 }
 
+func TestParseStorageMacroCode(t *testing.T) {
+	t.Parallel()
+
+	input := `<ac:structured-macro ac:name="code"><ac:parameter ac:name="language">json</ac:parameter><ac:parameter ac:name="title">Request</ac:parameter><ac:plain-text-body><![CDATA[{"a":1}]]></ac:plain-text-body></ac:structured-macro>`
+	doc, err := ParseStorage(input)
+	if err != nil {
+		t.Fatalf("ParseStorage error: %v", err)
+	}
+	if len(doc.Warnings) != 0 {
+		t.Fatalf("unexpected warnings: %#v", doc.Warnings)
+	}
+
+	if len(doc.Blocks) != 2 {
+		t.Fatalf("unexpected block count: %#v", doc.Blocks)
+	}
+	if doc.Blocks[0].Kind != model.BlockParagraph || inlineText(doc.Blocks[0].Inlines) != "Code: Request" {
+		t.Fatalf("unexpected title block: %#v", doc.Blocks[0])
+	}
+	if doc.Blocks[1].Kind != model.BlockCode {
+		t.Fatalf("expected code block: %#v", doc.Blocks[1])
+	}
+	if doc.Blocks[1].Language != "json" || strings.TrimSpace(doc.Blocks[1].Text) != `{"a":1}` {
+		t.Fatalf("unexpected code block payload: %#v", doc.Blocks[1])
+	}
+}
+
+func TestParseStorageMacroCallouts(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name       string
+		macroName  string
+		wantPrefix string
+	}{
+		{name: "info", macroName: "info", wantPrefix: "Info"},
+		{name: "note", macroName: "note", wantPrefix: "Note"},
+		{name: "warning", macroName: "warning", wantPrefix: "Warning"},
+	}
+
+	for _, tc := range cases {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			input := `<ac:structured-macro ac:name="` + tc.macroName + `"><ac:parameter ac:name="title">Heads up</ac:parameter><ac:rich-text-body><p>Body</p></ac:rich-text-body></ac:structured-macro>`
+			doc, err := ParseStorage(input)
+			if err != nil {
+				t.Fatalf("ParseStorage error: %v", err)
+			}
+			if len(doc.Warnings) != 0 {
+				t.Fatalf("unexpected warnings: %#v", doc.Warnings)
+			}
+
+			if len(doc.Blocks) != 1 || doc.Blocks[0].Kind != model.BlockQuote {
+				t.Fatalf("expected quote block, got %#v", doc.Blocks)
+			}
+			quote := doc.Blocks[0]
+			if len(quote.Children) != 2 {
+				t.Fatalf("unexpected quote children: %#v", quote.Children)
+			}
+			if inlineText(quote.Children[0].Inlines) != tc.wantPrefix+": Heads up" {
+				t.Fatalf("unexpected callout header: %#v", quote.Children[0])
+			}
+			if inlineText(quote.Children[1].Inlines) != "Body" {
+				t.Fatalf("unexpected callout body: %#v", quote.Children[1])
+			}
+		})
+	}
+}
+
+func TestParseStorageMacroStatusInline(t *testing.T) {
+	t.Parallel()
+
+	input := `<p>State: <ac:structured-macro ac:name="status"><ac:parameter ac:name="colour">Green</ac:parameter><ac:parameter ac:name="title">MAINTANCE</ac:parameter></ac:structured-macro></p>`
+	doc, err := ParseStorage(input)
+	if err != nil {
+		t.Fatalf("ParseStorage error: %v", err)
+	}
+	if len(doc.Warnings) != 0 {
+		t.Fatalf("unexpected warnings: %#v", doc.Warnings)
+	}
+	if len(doc.Blocks) != 1 || doc.Blocks[0].Kind != model.BlockParagraph {
+		t.Fatalf("unexpected blocks: %#v", doc.Blocks)
+	}
+
+	found := false
+	for _, inl := range doc.Blocks[0].Inlines {
+		if inl.Kind == model.InlineCode && inl.Text == "status:MAINTANCE [Green]" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("status inline token not found: %#v", doc.Blocks[0].Inlines)
+	}
+}
+
+func TestParseStorageMacroDisclosure(t *testing.T) {
+	t.Parallel()
+
+	input := `<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">More</ac:parameter><ac:rich-text-body><p>A</p></ac:rich-text-body></ac:structured-macro><ac:structured-macro ac:name="details"><ac:parameter ac:name="title">Spec</ac:parameter><ac:parameter ac:name="id">Service Common</ac:parameter><ac:rich-text-body><p>B</p></ac:rich-text-body></ac:structured-macro>`
+	doc, err := ParseStorage(input)
+	if err != nil {
+		t.Fatalf("ParseStorage error: %v", err)
+	}
+	if len(doc.Warnings) != 0 {
+		t.Fatalf("unexpected warnings: %#v", doc.Warnings)
+	}
+
+	if len(doc.Blocks) != 4 {
+		t.Fatalf("unexpected block count: %#v", doc.Blocks)
+	}
+	if inlineText(doc.Blocks[0].Inlines) != "Expand: More" {
+		t.Fatalf("unexpected expand title: %#v", doc.Blocks[0])
+	}
+	if inlineText(doc.Blocks[1].Inlines) != "A" {
+		t.Fatalf("unexpected expand body: %#v", doc.Blocks[1])
+	}
+	if inlineText(doc.Blocks[2].Inlines) != "Details: Spec (id: service-common)" {
+		t.Fatalf("unexpected details title: %#v", doc.Blocks[2])
+	}
+	if inlineText(doc.Blocks[3].Inlines) != "B" {
+		t.Fatalf("unexpected details body: %#v", doc.Blocks[3])
+	}
+}
+
+func TestParseStorageMacroAnchor(t *testing.T) {
+	t.Parallel()
+
+	t.Run("block", func(t *testing.T) {
+		t.Parallel()
+
+		input := `<ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">АЗ</ac:parameter></ac:structured-macro>`
+		doc, err := ParseStorage(input)
+		if err != nil {
+			t.Fatalf("ParseStorage error: %v", err)
+		}
+		if len(doc.Warnings) != 0 {
+			t.Fatalf("unexpected warnings: %#v", doc.Warnings)
+		}
+		if len(doc.Blocks) != 1 || inlineText(doc.Blocks[0].Inlines) != "{#аз}" {
+			t.Fatalf("unexpected anchor block: %#v", doc.Blocks)
+		}
+	})
+
+	t.Run("inline", func(t *testing.T) {
+		t.Parallel()
+
+		input := `<h2><ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">АЗ</ac:parameter></ac:structured-macro>Авторизованная зона</h2>`
+		doc, err := ParseStorage(input)
+		if err != nil {
+			t.Fatalf("ParseStorage error: %v", err)
+		}
+		if len(doc.Warnings) != 0 {
+			t.Fatalf("unexpected warnings: %#v", doc.Warnings)
+		}
+		if len(doc.Blocks) != 1 || doc.Blocks[0].Kind != model.BlockHeading {
+			t.Fatalf("unexpected blocks: %#v", doc.Blocks)
+		}
+		if !strings.Contains(inlineText(doc.Blocks[0].Inlines), "{#аз}") {
+			t.Fatalf("anchor marker missing in heading: %#v", doc.Blocks[0].Inlines)
+		}
+	})
+}
+
+func TestParseStorageSupportedPhase3MacrosNoFallbackWarning(t *testing.T) {
+	t.Parallel()
+
+	input := `<ac:structured-macro ac:name="code"><ac:parameter ac:name="language">json</ac:parameter><ac:plain-text-body>{"a":1}</ac:plain-text-body></ac:structured-macro><ac:structured-macro ac:name="info"><ac:rich-text-body><p>i</p></ac:rich-text-body></ac:structured-macro><ac:structured-macro ac:name="note"><ac:rich-text-body><p>n</p></ac:rich-text-body></ac:structured-macro><ac:structured-macro ac:name="warning"><ac:rich-text-body><p>w</p></ac:rich-text-body></ac:structured-macro><p><ac:structured-macro ac:name="status"><ac:parameter ac:name="title">OK</ac:parameter></ac:structured-macro></p><ac:structured-macro ac:name="expand"><ac:rich-text-body><p>e</p></ac:rich-text-body></ac:structured-macro><ac:structured-macro ac:name="details"><ac:parameter ac:name="id">id 1</ac:parameter><ac:rich-text-body><p>d</p></ac:rich-text-body></ac:structured-macro><ac:structured-macro ac:name="anchor"><ac:parameter ac:name="">a1</ac:parameter></ac:structured-macro>`
+	doc, err := ParseStorage(input)
+	if err != nil {
+		t.Fatalf("ParseStorage error: %v", err)
+	}
+	for _, warning := range doc.Warnings {
+		if warning.Code == warningUnsupportedStorageMacro {
+			t.Fatalf("unexpected unsupported warning: %#v", doc.Warnings)
+		}
+	}
+	if hasRawFallback(doc.Blocks) {
+		t.Fatalf("unexpected raw fallback in supported phase 3 macros: %#v", doc.Blocks)
+	}
+}
+
 func TestParseStorageUnknownMacroFallback(t *testing.T) {
 	t.Parallel()
 
@@ -302,4 +484,46 @@ func mustMacroNode(t *testing.T, macroXML string) *xmlquery.Node {
 	}
 	t.Fatalf("macro node not found")
 	return nil
+}
+
+func inlineText(inlines []model.IRInline) string {
+	var b strings.Builder
+	for _, inl := range inlines {
+		if inl.Text != "" {
+			b.WriteString(inl.Text)
+		}
+		if len(inl.Children) > 0 {
+			b.WriteString(inlineText(inl.Children))
+		}
+	}
+	return b.String()
+}
+
+func hasRawFallback(blocks []model.IRBlock) bool {
+	for _, block := range blocks {
+		if block.Kind == model.BlockRawHTML {
+			return true
+		}
+		for _, inl := range block.Inlines {
+			if hasRawInline(inl) {
+				return true
+			}
+		}
+		if hasRawFallback(block.Children) {
+			return true
+		}
+	}
+	return false
+}
+
+func hasRawInline(inline model.IRInline) bool {
+	if inline.Kind == model.InlineRaw {
+		return true
+	}
+	for _, child := range inline.Children {
+		if hasRawInline(child) {
+			return true
+		}
+	}
+	return false
 }

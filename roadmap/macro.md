@@ -59,27 +59,27 @@ Legend: [ ] todo, [x] done.
   - Tests: `ac:link` + `ri:user` fixture — parsed as `InlineLink` with stable URL/text
 
 ## Phase 3: Core Content Macros (P0)
-- [ ] Implement code-like and callout-like macros — cover highest-frequency macros with semantic rendering
+- [x] Implement code-like and callout-like macros — cover highest-frequency macros with semantic rendering
   - Repository: `github.com/iw2rmb/mmw`
-  - Component: `pkg/confcvt/parser/storage/macros.go`, `pkg/confcvt/render/markdown/*`, optionally `pkg/confcvt/model/ir.go`
-  - Scope: Handle `code`, `info`, `note`, `warning`, `status`; map to existing IR where possible, add new IR nodes only where semantics cannot be represented safely
+  - Component: `pkg/confcvt/parser/storage/macros.go`, `pkg/confcvt/parser/storage/macros_test.go`
+  - Scope: Handle `code`, `info`, `note`, `warning`, `status` using existing IR (`BlockCode`, `BlockQuote`, inline code token for status) without raw fallback for supported names
   - Snippets:
     ```go
     case "code":
       return p.parseMacroCode(payload)
     ```
-  - Tests: Macro-specific goldens for language/title/collapse and inline status text — deterministic markdown output
+  - Tests: Macro parser tests for language/title extraction, callout body rendering, inline status token, and zero `unsupported_storage_macro` warnings for supported names
 
-- [ ] Implement disclosure/navigation basics — handle `expand`, `details`, `anchor`
+- [x] Implement disclosure/navigation basics — handle `expand`, `details`, `anchor`
   - Repository: `github.com/iw2rmb/mmw`
-  - Component: `pkg/confcvt/parser/storage/macros.go`, `pkg/confcvt/normalize/headings.go`, `pkg/confcvt/render/markdown/*`
-  - Scope: Convert titles/ids and rich body content deterministically; ensure anchor output is stable and normalized
+  - Component: `pkg/confcvt/parser/storage/macros.go`, `pkg/confcvt/parser/storage/macros_test.go`
+  - Scope: Convert titles/ids and rich body content deterministically in parser output; emit explicit anchor markers (`{#...}`) without raw macro wrappers
   - Snippets:
     ```go
     case "anchor":
       return p.parseMacroAnchor(payload)
     ```
-  - Tests: Expand/details/anchor fixtures — no raw XML tags, stable anchor ids across repeated runs
+  - Tests: Expand/details/anchor parser tests — no raw XML tags and deterministic anchor marker normalization
 
 ## Phase 4: Container/Layout Macros
 - [ ] Implement layout-style macro flattening — parse body content while preserving deterministic order

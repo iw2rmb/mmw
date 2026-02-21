@@ -68,10 +68,16 @@ Implemented packages and files:
 - Internal ADF parser `parser/adf.ParseADF(input)` is implemented and returns shared IR with warnings.
 - Storage macros/resources support includes:
   - `ac:task-list`, `ac:link`, `ac:image`, `ac:layout`, `ac:placeholder`
+  - structured macro support for `code`, `info`, `note`, `warning`, `status`, `expand`, `details`, `anchor`
   - unwrap handling for nested `ac:rich-text-body`, `ac:plain-text-body`, `ac:parameter`, `ac:inline-comment-marker`
   - `ri:url`, `ri:attachment`, `ri:page`, `ri:user`
-  - unsupported `ac:*` macros fallback to `BlockRawHTML` with warnings
-  - `ac:structured-macro` wrappers such as `ac:rich-text-body` are still emitted for unsupported macro names via raw fallback
+  - unsupported `ac:*` macros outside explicitly handled names fallback to `BlockRawHTML`/`InlineRaw` with warnings
+  - macro rendering policy:
+    - `code` -> fenced code block, with optional title paragraph
+    - `info`/`note`/`warning` -> block quote with deterministic header and parsed body
+    - `status` -> deterministic inline code token (`status:<title> [<colour>]`)
+    - `expand`/`details` -> deterministic title paragraph + parsed rich body
+    - `anchor` -> deterministic marker form (`{#id}`)
 - ADF parser supports:
   - `paragraph`, `heading`, `bulletList`, `orderedList`, `listItem`, `taskList`, `taskItem`
   - `codeBlock`, `blockquote`, `rule`, `table`, `tableRow`, `tableCell`, `tableHeader`
@@ -126,4 +132,6 @@ Implemented packages and files:
 - `roadmap/macro.md` Phase 2 is implemented:
   - nested wrappers `ac:rich-text-body`, `ac:plain-text-body`, `ac:parameter`, and `ac:inline-comment-marker` are unwrapped and parsed as normal content
   - `ri:user` targets are resolved deterministically (`user://...`) for `ac:link` parsing
-- Broader semantic handling of named structured macros (for example `code`, `info`, `expand`) remains planned work in later roadmap phases.
+- `roadmap/macro.md` Phase 3 is implemented:
+  - structured macro handlers added for `code`, `info`, `note`, `warning`, `status`, `expand`, `details`, and `anchor`
+  - supported Phase 3 macros no longer emit `unsupported_storage_macro` warnings or raw structured-macro fallback wrappers
