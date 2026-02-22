@@ -2,6 +2,7 @@
 
 Related docs:
 - `README.md`
+- `design/rest.md`
 - `research/high.md`
 - `specs/README.md`
 - `specs/xml.md`
