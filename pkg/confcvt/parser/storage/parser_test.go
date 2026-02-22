@@ -104,3 +104,33 @@ func TestParseStorageInvalidXML(t *testing.T) {
 		t.Fatalf("expected parse error")
 	}
 }
+
+func TestParseStorageNamedEntityRarr(t *testing.T) {
+	t.Parallel()
+
+	doc, err := ParseStorage(`<p>A &rarr; B</p>`)
+	if err != nil {
+		t.Fatalf("ParseStorage error: %v", err)
+	}
+
+	if len(doc.Blocks) != 1 {
+		t.Fatalf("unexpected block count: got %d, want 1", len(doc.Blocks))
+	}
+	if doc.Blocks[0].Kind != model.BlockParagraph {
+		t.Fatalf("unexpected block kind: got %s", doc.Blocks[0].Kind)
+	}
+	if got := doc.Blocks[0].Inlines[0].Text; got != "A → B" {
+		t.Fatalf("unexpected paragraph text: got %q, want %q", got, "A → B")
+	}
+}
+
+func TestNormalizeNamedEntitiesKeepsXMLBuiltins(t *testing.T) {
+	t.Parallel()
+
+	input := `&lt;a&gt;&amp;&quot;&apos; &rarr;`
+	got := normalizeNamedEntities(input)
+	want := `&lt;a&gt;&amp;&quot;&apos; →`
+	if got != want {
+		t.Fatalf("normalizeNamedEntities mismatch: got %q, want %q", got, want)
+	}
+}

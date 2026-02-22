@@ -2,6 +2,8 @@ package storage
 
 import (
 	"fmt"
+	"html"
+	"regexp"
 	"strconv"
 	"strings"
 	"unicode"
@@ -9,6 +11,17 @@ import (
 
 	"github.com/antchfx/xmlquery"
 	"github.com/iw2rmb/mmw/pkg/confcvt/model"
+)
+
+var (
+	namedEntityPattern = regexp.MustCompile(`&([A-Za-z][A-Za-z0-9]+);`)
+	xmlNamedEntities   = map[string]struct{}{
+		"amp":  {},
+		"lt":   {},
+		"gt":   {},
+		"quot": {},
+		"apos": {},
+	}
 )
 
 const (
@@ -69,12 +82,23 @@ func stripXMLDeclaration(input string) string {
 }
 
 func normalizeNamedEntities(input string) string {
-	replacer := strings.NewReplacer(
-		"&nbsp;", "&#160;",
-		"&mdash;", "&#8212;",
-		"&ndash;", "&#8211;",
-	)
-	return replacer.Replace(input)
+	if input == "" {
+		return ""
+	}
+
+	return namedEntityPattern.ReplaceAllStringFunc(input, func(entity string) string {
+		name := strings.ToLower(entity[1 : len(entity)-1])
+		if _, ok := xmlNamedEntities[name]; ok {
+			return entity
+		}
+
+		decoded := html.UnescapeString(entity)
+		if decoded == "" || decoded == entity {
+			return entity
+		}
+
+		return decoded
+	})
 }
 
 func (p *parser) parseBlockChildren(parent *xmlquery.Node) []model.IRBlock {

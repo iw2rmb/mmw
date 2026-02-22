@@ -140,7 +140,7 @@ Implemented packages and files:
 - Runner behavior:
   - Processes all `testdocs/<page_id>/` folders with `content.json` + `body.storage.xml`, or only provided page IDs.
   - Uses `confcvt.Convert` with `storage` format and writes outputs to `testdocs/out/*.md` (or `MMW_OUT_DIR`).
-  - Applies body-source fallbacks (`body.storage.xml`, `content.json` storage/export values) and tolerant normalization for malformed entities/markup in real exports.
+  - Applies body-source fallbacks (`body.storage.xml`, `content.json` storage/export values) with XML-only normalization (entity decoding + bare-ampersand sanitization), without HTML parser fallback.
 - Automated test coverage:
   - `testdocs/.tools/mmw_batch/main_test.go` validates full corpus conversion into temp output, deterministic reruns, and no wrapper leakage in generated markdown.
 
