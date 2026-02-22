@@ -198,6 +198,49 @@ func TestRenderTableCellPreservesInlineMarkdown(t *testing.T) {
 	}
 }
 
+func TestRenderTableCellMultilineCodeUsesPreTag(t *testing.T) {
+	t.Parallel()
+
+	doc := model.IRDocument{
+		Blocks: []model.IRBlock{
+			{
+				Kind: model.BlockTable,
+				Rows: []model.IRTableRow{
+					{
+						Header: true,
+						Cells: []model.IRTableCell{
+							{
+								Inlines: []model.IRInline{
+									{Kind: model.InlineText, Text: "Code"},
+								},
+							},
+						},
+					},
+					{
+						Cells: []model.IRTableCell{
+							{
+								Inlines: []model.IRInline{
+									{Kind: model.InlineCode, Text: "<tag \"q\">\nline&2"},
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+	}
+
+	got, err := Render(doc)
+	if err != nil {
+		t.Fatalf("render: %v", err)
+	}
+
+	want := "| Code |\n| --- |\n| <pre>&lt;tag \"q\"&gt;<br />line&amp;2</pre> |\n"
+	if got != want {
+		t.Fatalf("markdown mismatch:\n--- got ---\n%s\n--- want ---\n%s", got, want)
+	}
+}
+
 func TestRenderUnderscoreEscapingInTextAndCode(t *testing.T) {
 	t.Parallel()
 

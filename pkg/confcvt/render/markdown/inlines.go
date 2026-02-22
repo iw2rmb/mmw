@@ -11,6 +11,7 @@ import (
 
 type inlineRenderContext struct {
 	escapeText func(string) string
+	tableCell  bool
 }
 
 var (
@@ -19,7 +20,13 @@ var (
 	}
 	tableCellInlineRenderContext = inlineRenderContext{
 		escapeText: sanitize.EscapeMarkdownTableText,
+		tableCell:  true,
 	}
+	preBlockHTMLEscaper = strings.NewReplacer(
+		"&", "&amp;",
+		"<", "&lt;",
+		">", "&gt;",
+	)
 )
 
 func renderInlines(inlines []model.IRInline) string {
@@ -66,6 +73,9 @@ func renderInlineWithContext(inline model.IRInline, ctx inlineRenderContext) str
 		text := inlinePlainText(inline)
 		if strings.TrimSpace(text) == "" {
 			return ""
+		}
+		if ctx.tableCell && strings.ContainsAny(text, "\r\n") {
+			return "<pre>" + preBlockHTMLEscaper.Replace(text) + "</pre>"
 		}
 		text = strings.ReplaceAll(text, "`", "\\`")
 		return "`" + text + "`"
