@@ -261,7 +261,7 @@ func TestParseStorageMacroStatusInline(t *testing.T) {
 
 	found := false
 	for _, inl := range doc.Blocks[0].Inlines {
-		if inl.Kind == model.InlineCode && inl.Text == "status:MAINTANCE [Green]" {
+		if inl.Kind == model.InlineCode && inl.Text == "MAINTANCE" {
 			found = true
 		}
 	}

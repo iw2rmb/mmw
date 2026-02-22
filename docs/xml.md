@@ -70,7 +70,7 @@ Related docs:
 |---|---|---|
 | Block rendering | Yes | Renders headings, paragraphs, lists/tasks, blockquotes, code fences, tables, horizontal rules, images, and raw HTML blocks. |
 | Inline rendering | Yes | Renders text, strong/emphasis, code spans, links, inline images, and raw inline fragments. |
-| Table cell line breaks | Yes | Converts multiline cell content to single-line markdown cells using `<br />`. |
+| Table cell line breaks | Yes | Converts multiline table cell content to single-line markdown cells using `<br />`; non-table content keeps literal newlines. |
 | Emphasis boundary spacing | Yes | Inserts boundary spaces where needed so adjacent emphasis markers do not glue to token text. |
 | Empty inline marker suppression | Yes | Drops empty/whitespace-only `strong`, `em`, and `code` wrappers. |
 | Markdown escaping | Yes | Escapes markdown symbols in text; underscore escaping is contextual to avoid mangling identifiers (`user_id`). |
@@ -106,7 +106,7 @@ This section consolidates detailed macro coverage directly in this XML current-s
 | `info` | Yes | Renders callout as blockquote with `Info` header and parsed body blocks. | Shares callout pipeline with `note`/`warning`; inline form prefixes body text. |
 | `note` | Yes | Renders callout as blockquote with `Note` header and parsed body blocks. | Same handler family as `info`/`warning`. |
 | `warning` | Yes | Renders callout as blockquote with `Warning` header and parsed body blocks. | Same handler family as `info`/`note`. |
-| `status` | Yes | Renders deterministic inline code token: `status:<title> [<colour>]`. | Uses `title` default `status`; supports both `colour` and `color` params. |
+| `status` | Yes | Renders deterministic inline code token: `<title>`. | Uses `title` default `status`; ignores `colour`/`color` in output. |
 | `expand` | Yes | Renders `Expand: <title>` paragraph plus parsed macro body. | Uses macro body blocks; falls back to label when title is absent. |
 | `details` | Yes | Renders `Details: <title>` paragraph plus parsed macro body. | Adds normalized `(id: ...)` suffix when `id` exists. |
 | `anchor` | Yes | Renders deterministic anchor marker `{#id}`. | Reads `anchor`/`id`/unnamed/title params; inline mode emits marker text inline. |

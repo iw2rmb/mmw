@@ -16,7 +16,7 @@ Code: Payload
 > 
 > Warn body
 
-Status: `status:UP [Green]`
+Status: `UP`
 
 Expand: More
 

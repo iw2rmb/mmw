@@ -450,11 +450,7 @@ func parseMacroStatusInline(payload macroPayload) model.IRInline {
 		title = "status"
 	}
 
-	token := "status:" + title
-	if colour := macroParam(payload, "colour", "color"); colour != "" {
-		token += " [" + colour + "]"
-	}
-	return model.IRInline{Kind: model.InlineCode, Text: token}
+	return model.IRInline{Kind: model.InlineCode, Text: title}
 }
 
 func (p *parser) parseMacroBodyBlocks(payload macroPayload) []model.IRBlock {

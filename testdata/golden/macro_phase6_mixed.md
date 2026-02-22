@@ -14,7 +14,7 @@ Children (all=false)
 
 Tab: One
 
-`status:READY` now
+`READY` now
 
 Tab: Two
 
